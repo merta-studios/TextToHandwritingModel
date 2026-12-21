@@ -39,7 +39,7 @@ python neural_handwriting.py "Hallo Welt! Guten Morgen." \
 
 Die Ausgabe enthält absolute, zeitlich geordnete Koordinaten, Stift-an/ab, geschätzten Druck sowie PNG und SVG. Mit `--style-json` kann ein JSON mit einem 64-dimensionalen Writer-Style-Vektor angegeben werden; ohne diese Option wird der mit dem exportierten Encoder aus den zehn Referenzglyphen `a`–`j` von `UJI_W12` berechnete Default-Style benutzt. `--candidates` wählt im Hybridpfad bis zu vier gute reale Varianten; mit `--no-hybrid` bleibt der reine LSTM-Best-of-N-Pfad für Vergleiche verfügbar. Umlaute werden in `ae/oe/ue/ss` umgeschrieben; unterstützt werden ASCII-Zeichen aus dem Trainingsalphabet.
 
-Das Hauptbeispiel unter `examples/uji_handwriting.png` wurde mit genau diesem hybridisierten Pfad und Seed 42 erzeugt. `examples/uji_strokes.json` und `examples/uji_handwriting.svg` gehören dazu.
+Die Hauptbeispieldateien unter `examples/uji_handwriting.png`, `examples/uji_strokes.json` und `examples/uji_handwriting.svg` wurden nach dem aktuellen Export mit genau diesem hybridisierten Pfad, Seed 42 und acht Kandidaten neu erzeugt. `examples/quality_contact.png` enthält sechs weitere, ebenfalls neu erzeugte Hybrid-Beispiele (Seeds 0–5, vier Kandidaten).
 
 ## Eigene Handschrift / iOS
 
