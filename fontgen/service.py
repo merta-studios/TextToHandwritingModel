@@ -5,6 +5,7 @@ from __future__ import annotations
 import numpy as np
 
 from fontgen import calibrate
+from fontgen.hybrid import HybridSelector, load_library
 from fontgen.infer import load_model
 from fontgen.rerank import load_reranker
 from fontgen.strokes import BOX_H, BOX_W, CHAR_INDEX, CHARSET
@@ -74,11 +75,32 @@ def _is_degenerate(ch, strokes):
     return (n < 3 or span < 0.8) and not small_ok
 
 
-def sample(style, chars, temperature=0.15, seed=0, candidates=1, model=None):
-    """Draw `candidates` samples per character in one batch and keep the one the
-    reranker finds most recognisable (plain sampling when candidates == 1)."""
+def sample(style, chars, temperature=0.15, seed=0, candidates=1, model=None, hybrid=True):
+    """Generate glyphs, using the train-only real-glyph quality path when available.
+
+    The LSTM best-of-N path remains the fallback and is also available explicitly
+    with ``hybrid=False`` for reproducible model comparisons.  User samples are
+    never added to the library; calibration happens separately in ``generate``.
+    """
     model = model or load_model()
     chars = list(chars)
+    library = load_library() if hybrid else None
+    if library is not None:
+        selector = HybridSelector(
+            library,
+            quality_weight=library.metadata.get("quality_weight", 0.5),
+            style_weight=library.metadata.get("style_weight", 1.0),
+        )
+        selected = selector.select(chars, style, seed=seed, candidates=candidates)
+        missing = [i for i, glyph in enumerate(selected) if glyph is None]
+        if missing:
+            fallback = sample(
+                style, [chars[i] for i in missing], temperature=temperature, seed=seed,
+                candidates=candidates, model=model, hybrid=False,
+            )
+            for i, glyph in zip(missing, fallback):
+                selected[i] = glyph
+        return selected
     rr = load_reranker()
     if candidates <= 1 or rr is None:
         return model.generate(chars, style, temperature=temperature, seed=seed)
@@ -92,14 +114,14 @@ DEFAULT_TEMPERATURE = 0.3
 
 
 def generate(style, chars=CHARSET, temperature=DEFAULT_TEMPERATURE, seed=0, candidates=DEFAULT_CANDIDATES,
-             user=None):
-    """user: optional (glyphs, chars) of the user's own samples, used for geometric calibration."""
+             user=None, hybrid=True):
+    """Generate a glyph dictionary; ``user`` enables geometric calibration and ``hybrid=False`` selects the LSTM-only path."""
     model = load_model()
     chars = list(chars)
     if user is not None:
         extra = [c for c in user[1] if c not in chars]
         chars = chars + extra
-    glyphs = dict(zip(chars, sample(style, chars, temperature, seed, candidates)))
+    glyphs = dict(zip(chars, sample(style, chars, temperature, seed, candidates, hybrid=hybrid)))
     for attempt in range(1, 4):  # resample the rare empty or collapsed glyph
         bad = [c for c in chars if _is_degenerate(c, glyphs[c])]
         if not bad:
