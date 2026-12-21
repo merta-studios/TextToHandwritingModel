@@ -857,5 +857,1163 @@
       "conflicts": 0,
       "note": "No writer occurs in more than one split, including across UJI and Pendigits."
     }
+  },
+  "special_style_experiment": {
+    "status": "completed temporary experiments; no serving export",
+    "scope": {
+      "requested_reference_images": 3,
+      "styles": [
+        "flowing_slant",
+        "wide_angular",
+        "bold_calligraphic"
+      ],
+      "source": "procedurally generated synthetic digital handwriting; no personal data",
+      "temporary_storage": "ignored runs/ only; no permanent dataset, glyph-library, examples/, or serving addition",
+      "separate_validation_images": "Three pre-existing temporary validation PNGs were used only for writer-disjoint synthetic held-out experiments; they are not part of the three requested reference deliverables."
+    },
+    "references": [
+      {
+        "name": "flowing_slant",
+        "text": "Kreative Handschrift",
+        "file": "runs/special_references/flowing_slant.png",
+        "sha256": "95f661c2bab2d80ccd7722a874164d1fc7afcd97ced006c0239cca0ddbe2b7a6",
+        "description": "flowing right-slanted rounded handwriting",
+        "seed": 11,
+        "width": 3
+      },
+      {
+        "name": "wide_angular",
+        "text": "Digitale Traumwelten",
+        "file": "runs/special_references/wide_angular.png",
+        "sha256": "d7ae74428fca9ff87c114212c15c88dbd85c670199a3af55e4622b4fbf0535dc",
+        "description": "wide angular left-slanted handwriting",
+        "seed": 22,
+        "width": 2
+      },
+      {
+        "name": "bold_calligraphic",
+        "text": "Magie der Schrift",
+        "file": "runs/special_references/bold_calligraphic.png",
+        "sha256": "97130a9d90339aef1c948c5d3ee9dfc5d6382ab8d22419418ca3a939137be003",
+        "description": "bold upright calligraphic handwriting",
+        "seed": 33,
+        "width": 5
+      }
+    ],
+    "reference_vectorization": [
+      {
+        "name": "flowing_slant",
+        "text": "Kreative Handschrift",
+        "file": "runs/special_references/flowing_slant.png",
+        "status": "ok",
+        "samples": 19,
+        "characters": "KreativeHandschrift",
+        "scale_mm_per_px": 0.10293838419309605,
+        "seconds": 0.1178426742553711,
+        "samples_file": "runs/special_references/flowing_slant_samples.json"
+      },
+      {
+        "name": "wide_angular",
+        "text": "Digitale Traumwelten",
+        "file": "runs/special_references/wide_angular.png",
+        "status": "ok",
+        "samples": 19,
+        "characters": "DigitaleTraumwelten",
+        "scale_mm_per_px": 0.11407378824602364,
+        "seconds": 0.07862687110900879,
+        "samples_file": "runs/special_references/wide_angular_samples.json"
+      },
+      {
+        "name": "bold_calligraphic",
+        "text": "Magie der Schrift",
+        "file": "runs/special_references/bold_calligraphic.png",
+        "status": "ok",
+        "samples": 15,
+        "characters": "MagiederSchrift",
+        "scale_mm_per_px": 0.07899417423010463,
+        "seconds": 0.07924222946166992,
+        "samples_file": "runs/special_references/bold_calligraphic_samples.json"
+      }
+    ],
+    "api_test": [
+      {
+        "name": "flowing_slant",
+        "style_status": 200,
+        "reference_count": 19,
+        "embedding_dimensions": 64,
+        "generate_status": 200,
+        "pen_samples": 476
+      },
+      {
+        "name": "wide_angular",
+        "style_status": 200,
+        "reference_count": 19,
+        "embedding_dimensions": 64,
+        "generate_status": 200,
+        "pen_samples": 581
+      },
+      {
+        "name": "bold_calligraphic",
+        "style_status": 200,
+        "reference_count": 15,
+        "embedding_dimensions": 64,
+        "generate_status": 200,
+        "pen_samples": 343
+      }
+    ],
+    "api_note": "All three image style and generation TestClient requests returned HTTP 200; this verifies the pipeline, not style quality.",
+    "separate_temporary_validation_references": [
+      {
+        "name": "flowing_slant",
+        "text": "Schoene Handschrift",
+        "file": "runs/special_validation/flowing_slant_val.png",
+        "sha256": "a30c7464fc31c53df3b7ce44590ea91cc4ed708c2926ffd0270683e03d3c8b2c",
+        "samples": 18
+      },
+      {
+        "name": "wide_angular",
+        "text": "Digitale Fantasie",
+        "file": "runs/special_validation/wide_angular_val.png",
+        "sha256": "bd901931ba110ef49fb9c1f6d9b06e76acc0c5ff0853138732c85c8a52c0468c",
+        "samples": 16
+      },
+      {
+        "name": "bold_calligraphic",
+        "text": "Schrift allein",
+        "file": "runs/special_validation/bold_calligraphic_val.png",
+        "sha256": "9f26f480e5bb3b1ce4996603ad4cd83e03193c43c05344d46bd777ecbbbb0a95",
+        "samples": 13
+      }
+    ],
+    "baseline": {
+      "checkpoint": "runs/current_serving/best.pt",
+      "uji_validation": {
+        "nll": -3.2776244459470876,
+        "offset_nll": -3.424444656259691,
+        "pen_nll": 0.14682021031260295
+      },
+      "uji_test_report_only": {
+        "nll": -3.5211869381678773,
+        "offset_nll": -3.6598395558698193,
+        "pen_nll": 0.1386526177019422
+      },
+      "hybrid_validation": {
+        "model_best_of_8": {
+          "reranker_top1": 0.7852564102564102,
+          "reranker_requested_logp": -0.8216322064399719,
+          "chamfer_mm": 0.8321556505705713,
+          "n_glyphs": 312
+        },
+        "hybrid_best_of_4": {
+          "reranker_top1": 0.8717948717948718,
+          "reranker_requested_logp": -0.6075167655944824,
+          "chamfer_mm": 0.8416374062227189,
+          "n_glyphs": 312
+        }
+      },
+      "direct_source_geometry_separate_validation_nll": {
+        "nll": -2.8597681315586776,
+        "offset_nll": -3.0130605280531877,
+        "pen_nll": 0.15329239649450982
+      },
+      "style_metrics": {
+        "image_vectorizer_original": {
+          "flowing_slant": {
+            "raw_lstm_chamfer_normalized": 0.1269849123269569,
+            "best4_lstm_chamfer_normalized": 0.10936154583946647,
+            "default_control_chamfer_normalized": 0.11042824066424138,
+            "raw_lstm_abs_slant_difference": 0.38607845471692115
+          },
+          "wide_angular": {
+            "raw_lstm_chamfer_normalized": 0.10837452269511216,
+            "best4_lstm_chamfer_normalized": 0.11967246272471393,
+            "default_control_chamfer_normalized": 0.11081411260049781,
+            "raw_lstm_abs_slant_difference": 0.21931822269623322
+          },
+          "bold_calligraphic": {
+            "raw_lstm_chamfer_normalized": 0.1523741881544801,
+            "best4_lstm_chamfer_normalized": 0.17009280048786504,
+            "default_control_chamfer_normalized": 0.1484633935348775,
+            "raw_lstm_abs_slant_difference": 0.37394237464947294
+          }
+        },
+        "image_vectorizer_separate_validation": {
+          "flowing_slant": {
+            "raw_lstm_chamfer_normalized": 0.14263203397010227,
+            "best4_lstm_chamfer_normalized": 0.1210742893270205,
+            "default_control_chamfer_normalized": 0.12072956361474331,
+            "raw_lstm_abs_slant_difference": 0.422130172600601
+          },
+          "wide_angular": {
+            "raw_lstm_chamfer_normalized": 0.1266393001954521,
+            "best4_lstm_chamfer_normalized": 0.12055269079468368,
+            "default_control_chamfer_normalized": 0.12287308930237195,
+            "raw_lstm_abs_slant_difference": 0.1792031450857848
+          },
+          "bold_calligraphic": {
+            "raw_lstm_chamfer_normalized": 0.0986008814599645,
+            "best4_lstm_chamfer_normalized": 0.09523885321451629,
+            "default_control_chamfer_normalized": 0.10655197063869858,
+            "raw_lstm_abs_slant_difference": 0.18248578095742388
+          }
+        },
+        "direct_source_geometry_original": {
+          "flowing_slant": {
+            "raw_lstm_chamfer_normalized": 0.11534087770016893,
+            "best4_lstm_chamfer_normalized": 0.11265396018947718,
+            "default_control_chamfer_normalized": 0.11256402677428032,
+            "raw_lstm_abs_slant_difference": 0.32903423770855833
+          },
+          "wide_angular": {
+            "raw_lstm_chamfer_normalized": 0.11850834637251932,
+            "best4_lstm_chamfer_normalized": 0.1140784633839235,
+            "default_control_chamfer_normalized": 0.11368180147115696,
+            "raw_lstm_abs_slant_difference": 0.17680969960773713
+          },
+          "bold_calligraphic": {
+            "raw_lstm_chamfer_normalized": 0.10326241855776305,
+            "best4_lstm_chamfer_normalized": 0.10901317113868132,
+            "default_control_chamfer_normalized": 0.09941646485780692,
+            "raw_lstm_abs_slant_difference": 0.23350579365363006
+          }
+        },
+        "direct_source_geometry_separate_validation": {
+          "flowing_slant": {
+            "raw_lstm_chamfer_normalized": 0.10310767486179044,
+            "best4_lstm_chamfer_normalized": 0.10731604389921216,
+            "default_control_chamfer_normalized": 0.11266583631672941,
+            "raw_lstm_abs_slant_difference": 0.27874018700823133
+          },
+          "wide_angular": {
+            "raw_lstm_chamfer_normalized": 0.1258904604635288,
+            "best4_lstm_chamfer_normalized": 0.1173648254519018,
+            "default_control_chamfer_normalized": 0.12220099772974258,
+            "raw_lstm_abs_slant_difference": 0.19810558623854058
+          },
+          "bold_calligraphic": {
+            "raw_lstm_chamfer_normalized": 0.1052743785523286,
+            "best4_lstm_chamfer_normalized": 0.10177869830525424,
+            "default_control_chamfer_normalized": 0.10736984282931646,
+            "raw_lstm_abs_slant_difference": 0.19089314668653565
+          }
+        }
+      },
+      "checkpoint_sha256": "9f3bc178a95f50f858f478a870959c7aba89467dfeeb0e157fb50574870e7f9e"
+    },
+    "real_data_long_run": {
+      "tag": "arena_special_long",
+      "epochs_run": 48,
+      "best_epoch": 48,
+      "resume": "runs/current_serving/best.pt",
+      "learning_rate": 5e-06,
+      "full_candidate": {
+        "checkpoint": "runs/arena_special_long/best.pt",
+        "uji_validation": {
+          "nll": -3.3828849340004554,
+          "offset_nll": -3.5280110437340104,
+          "pen_nll": 0.14512610973355491
+        },
+        "uji_test_report_only": {
+          "nll": -3.623059728574789,
+          "offset_nll": -3.7607801572840707,
+          "pen_nll": 0.13772042870928186
+        },
+        "hybrid_validation": {
+          "model_best_of_8": {
+            "reranker_top1": 0.7467948717948718,
+            "reranker_requested_logp": -0.9138157367706299,
+            "chamfer_mm": 0.8112039112662472,
+            "n_glyphs": 312
+          },
+          "hybrid_best_of_4": {
+            "reranker_top1": 0.7724358974358975,
+            "reranker_requested_logp": -0.8952409029006958,
+            "chamfer_mm": 0.872505278420166,
+            "n_glyphs": 312
+          }
+        },
+        "style_metrics": {
+          "image_vectorizer_original": {
+            "flowing_slant": {
+              "raw_lstm_chamfer_normalized": 0.1167531616326099,
+              "best4_lstm_chamfer_normalized": 0.11510607522865568,
+              "default_control_chamfer_normalized": 0.11116739855413575,
+              "raw_lstm_abs_slant_difference": 0.2951390580091896
+            },
+            "wide_angular": {
+              "raw_lstm_chamfer_normalized": 0.10699418592717862,
+              "best4_lstm_chamfer_normalized": 0.1156694326994982,
+              "default_control_chamfer_normalized": 0.11154565177958364,
+              "raw_lstm_abs_slant_difference": 0.2181595769175667
+            },
+            "bold_calligraphic": {
+              "raw_lstm_chamfer_normalized": 0.15826674981302977,
+              "best4_lstm_chamfer_normalized": 0.14020646563891648,
+              "default_control_chamfer_normalized": 0.14054931258006548,
+              "raw_lstm_abs_slant_difference": 0.39073529598139944
+            }
+          },
+          "image_vectorizer_separate_validation": {
+            "flowing_slant": {
+              "raw_lstm_chamfer_normalized": 0.1344353998682536,
+              "best4_lstm_chamfer_normalized": 0.12363473854280341,
+              "default_control_chamfer_normalized": 0.1230751296218099,
+              "raw_lstm_abs_slant_difference": 0.37732758985643167
+            },
+            "wide_angular": {
+              "raw_lstm_chamfer_normalized": 0.10559182777028615,
+              "best4_lstm_chamfer_normalized": 0.11705369840382232,
+              "default_control_chamfer_normalized": 0.11790196796089152,
+              "raw_lstm_abs_slant_difference": 0.19669396723297744
+            },
+            "bold_calligraphic": {
+              "raw_lstm_chamfer_normalized": 0.10431452375610409,
+              "best4_lstm_chamfer_normalized": 0.09588038122270129,
+              "default_control_chamfer_normalized": 0.09658139417718856,
+              "raw_lstm_abs_slant_difference": 0.21566613214454358
+            }
+          }
+        },
+        "checkpoint_sha256": "be2586958052a6d3560b8cb73ec7a580276d03d2367e6a2fcbe253408f8419e5"
+      },
+      "encoder_preserved_mixed_candidate": {
+        "checkpoint": "runs/special_long_eval/final_mixed.pt",
+        "uji_validation": {
+          "nll": -3.3757233037459904,
+          "offset_nll": -3.5207181682567446,
+          "pen_nll": 0.14499486451075422
+        },
+        "uji_test_report_only": {
+          "nll": -3.623458997884344,
+          "offset_nll": -3.7607802071524503,
+          "pen_nll": 0.13732120926810612
+        },
+        "hybrid_validation": {
+          "model_best_of_8": {
+            "reranker_top1": 0.7467948717948718,
+            "reranker_requested_logp": -0.8604351878166199,
+            "chamfer_mm": 0.79605604639522,
+            "n_glyphs": 312
+          },
+          "hybrid_best_of_4": {
+            "reranker_top1": 0.8717948717948718,
+            "reranker_requested_logp": -0.6075167655944824,
+            "chamfer_mm": 0.8416374062227189,
+            "n_glyphs": 312
+          }
+        },
+        "style_metrics": {
+          "image_vectorizer_original": {
+            "flowing_slant": {
+              "raw_lstm_chamfer_normalized": 0.11056585909571386,
+              "best4_lstm_chamfer_normalized": 0.11728877198761944,
+              "default_control_chamfer_normalized": 0.11116739855413575,
+              "raw_lstm_abs_slant_difference": 0.29896703996633245
+            },
+            "wide_angular": {
+              "raw_lstm_chamfer_normalized": 0.10575948484211783,
+              "best4_lstm_chamfer_normalized": 0.10747027113891983,
+              "default_control_chamfer_normalized": 0.11154565177958364,
+              "raw_lstm_abs_slant_difference": 0.1871791984098765
+            },
+            "bold_calligraphic": {
+              "raw_lstm_chamfer_normalized": 0.15081292889008538,
+              "best4_lstm_chamfer_normalized": 0.13769788485127593,
+              "default_control_chamfer_normalized": 0.14054931258006548,
+              "raw_lstm_abs_slant_difference": 0.382300708543332
+            }
+          },
+          "image_vectorizer_separate_validation": {
+            "flowing_slant": {
+              "raw_lstm_chamfer_normalized": 0.12816352483200244,
+              "best4_lstm_chamfer_normalized": 0.12321969881938274,
+              "default_control_chamfer_normalized": 0.1230751296218099,
+              "raw_lstm_abs_slant_difference": 0.35758801542582225
+            },
+            "wide_angular": {
+              "raw_lstm_chamfer_normalized": 0.11762397254314577,
+              "best4_lstm_chamfer_normalized": 0.1230304556406473,
+              "default_control_chamfer_normalized": 0.11790196796089152,
+              "raw_lstm_abs_slant_difference": 0.1806590613550078
+            },
+            "bold_calligraphic": {
+              "raw_lstm_chamfer_normalized": 0.10302052542272165,
+              "best4_lstm_chamfer_normalized": 0.1002656934548747,
+              "default_control_chamfer_normalized": 0.09658139417718856,
+              "raw_lstm_abs_slant_difference": 0.19821063191377805
+            }
+          }
+        },
+        "checkpoint_sha256": "1fec5393b997f89590f71d85e784198775a84201b426e0d66b595a05bb47eafc"
+      },
+      "decision": "NLL improved, but full hybrid top-1 regressed; mixed preserved hybrid top-1 but did not establish reliable special-style reproduction."
+    },
+    "vectorized_fewshot_diagnostics": [
+      {
+        "tag": "arena_special_fewshot",
+        "epochs_run": 12,
+        "best_epoch": 0,
+        "last_test_nll": -2.4180668093111763,
+        "last_checkpoint": "runs/arena_special_fewshot/last.pt",
+        "evaluation": "runs/special_long_eval/fewshot_summary.json",
+        "validity": "diagnostic only: dropout was active, unlike the stable long run; not comparable to the dropout-controlled direct experiments"
+      },
+      {
+        "tag": "arena_special_fewshot_conservative",
+        "epochs_run": 4,
+        "best_epoch": 0,
+        "last_test_nll": -3.623458997884344,
+        "last_checkpoint": "runs/arena_special_fewshot_conservative/last.pt",
+        "evaluation": "runs/special_long_eval/fewshot_conservative_last_summary.json",
+        "validity": "diagnostic only: dropout was active; later controlled runs supersede this interpretation"
+      }
+    ],
+    "direct_geometry_control": {
+      "purpose": "Separate vectorizer artifacts from style learning. The exact source pen geometry of the same three verified PNGs was extracted into ignored runs/; no new reference PNG was created.",
+      "image_hashes_verified": true,
+      "baseline_nll": {
+        "uji_train": [
+          -3.661776175985608,
+          -3.7963690120733187,
+          0.13459283608771064
+        ],
+        "vectorized_train": [
+          1.122479999048442,
+          0.7520166128492287,
+          0.3704633861992132
+        ],
+        "direct_train": [
+          -2.9498924656918173,
+          -3.09747025339227,
+          0.1475777877004523
+        ],
+        "vectorized_separate_validation": [
+          0.9366994723964859,
+          0.6379005120364905,
+          0.2987989603599954
+        ],
+        "direct_separate_validation": [
+          -2.8597681315586776,
+          -3.0130605280531877,
+          0.15329239649450982
+        ]
+      },
+      "finding": "Vectorized samples have a very different NLL distribution; direct source geometry is a useful control but is not a permanent dataset.",
+      "extraction_scripts": [
+        "runs/extract_direct_special_strokes.py",
+        "runs/extract_direct_special_validation.py"
+      ],
+      "split_audit": "runs/special_direct_audit.json"
+    },
+    "direct_replay_24_epochs": {
+      "tag": "arena_special_direct_replay",
+      "epochs_run": 24,
+      "best_epoch": 24,
+      "best_combined_validation_nll": -3.279579998129757,
+      "full_candidate": {
+        "checkpoint": "runs/special_direct_eval/replay_final.pt",
+        "uji_validation": {
+          "nll": -3.2947968000108414,
+          "offset_nll": -3.4411662922634507,
+          "pen_nll": 0.1463694922526092
+        },
+        "uji_test_report_only": {
+          "nll": -3.5314392417728344,
+          "offset_nll": -3.66985174011122,
+          "pen_nll": 0.1384124983383856
+        },
+        "hybrid_validation": {
+          "model_best_of_8": {
+            "reranker_top1": 0.7884615384615384,
+            "reranker_requested_logp": -0.8181885480880737,
+            "chamfer_mm": 0.8157871271135151,
+            "n_glyphs": 312
+          },
+          "hybrid_best_of_4": {
+            "reranker_top1": 0.7948717948717948,
+            "reranker_requested_logp": -0.9313772916793823,
+            "chamfer_mm": 0.8510998591226839,
+            "n_glyphs": 312
+          }
+        },
+        "direct_source_geometry_separate_validation_nll": {
+          "nll": -2.9980284773569976,
+          "offset_nll": -3.1491396983876947,
+          "pen_nll": 0.15111122103069694
+        },
+        "style_metrics": {
+          "image_vectorizer_original": {
+            "flowing_slant": {
+              "raw_lstm_chamfer_normalized": 0.12162375419585042,
+              "best4_lstm_chamfer_normalized": 0.11990131504845741,
+              "default_control_chamfer_normalized": 0.10907840932353331,
+              "raw_lstm_abs_slant_difference": 0.3376175718239422
+            },
+            "wide_angular": {
+              "raw_lstm_chamfer_normalized": 0.10299082742096809,
+              "best4_lstm_chamfer_normalized": 0.11313654022708854,
+              "default_control_chamfer_normalized": 0.11790693986551573,
+              "raw_lstm_abs_slant_difference": 0.1873415151446581
+            },
+            "bold_calligraphic": {
+              "raw_lstm_chamfer_normalized": 0.15353129410107466,
+              "best4_lstm_chamfer_normalized": 0.16462124751438223,
+              "default_control_chamfer_normalized": 0.14537608216554063,
+              "raw_lstm_abs_slant_difference": 0.36993973231981797
+            }
+          },
+          "image_vectorizer_separate_validation": {
+            "flowing_slant": {
+              "raw_lstm_chamfer_normalized": 0.1347404275473353,
+              "best4_lstm_chamfer_normalized": 0.12120431833633909,
+              "default_control_chamfer_normalized": 0.11922894843403958,
+              "raw_lstm_abs_slant_difference": 0.40440462444768177
+            },
+            "wide_angular": {
+              "raw_lstm_chamfer_normalized": 0.12262846856780117,
+              "best4_lstm_chamfer_normalized": 0.13834919968635814,
+              "default_control_chamfer_normalized": 0.12596490423404644,
+              "raw_lstm_abs_slant_difference": 0.2185963611978075
+            },
+            "bold_calligraphic": {
+              "raw_lstm_chamfer_normalized": 0.09920686770344386,
+              "best4_lstm_chamfer_normalized": 0.10081793715446523,
+              "default_control_chamfer_normalized": 0.0976711424814459,
+              "raw_lstm_abs_slant_difference": 0.24251746172985758
+            }
+          },
+          "direct_source_geometry_original": {
+            "flowing_slant": {
+              "raw_lstm_chamfer_normalized": 0.11608443340844242,
+              "best4_lstm_chamfer_normalized": 0.11543915501987408,
+              "default_control_chamfer_normalized": 0.1121505715344464,
+              "raw_lstm_abs_slant_difference": 0.3224682293288014
+            },
+            "wide_angular": {
+              "raw_lstm_chamfer_normalized": 0.11125374373876014,
+              "best4_lstm_chamfer_normalized": 0.10831201310600375,
+              "default_control_chamfer_normalized": 0.12114231618256406,
+              "raw_lstm_abs_slant_difference": 0.21939654912284592
+            },
+            "bold_calligraphic": {
+              "raw_lstm_chamfer_normalized": 0.1034150593665544,
+              "best4_lstm_chamfer_normalized": 0.10823864957974787,
+              "default_control_chamfer_normalized": 0.10209501701471156,
+              "raw_lstm_abs_slant_difference": 0.23116967926112972
+            }
+          },
+          "direct_source_geometry_separate_validation": {
+            "flowing_slant": {
+              "raw_lstm_chamfer_normalized": 0.10186855167019623,
+              "best4_lstm_chamfer_normalized": 0.10395801971722048,
+              "default_control_chamfer_normalized": 0.10040020787669385,
+              "raw_lstm_abs_slant_difference": 0.26931517982255593
+            },
+            "wide_angular": {
+              "raw_lstm_chamfer_normalized": 0.12928226621250097,
+              "best4_lstm_chamfer_normalized": 0.116372971602794,
+              "default_control_chamfer_normalized": 0.12728408096182647,
+              "raw_lstm_abs_slant_difference": 0.2164262401204215
+            },
+            "bold_calligraphic": {
+              "raw_lstm_chamfer_normalized": 0.10510706294252908,
+              "best4_lstm_chamfer_normalized": 0.10145498709573428,
+              "default_control_chamfer_normalized": 0.09662633323130436,
+              "raw_lstm_abs_slant_difference": 0.19489063224948117
+            }
+          }
+        },
+        "checkpoint_sha256": "90fbe8a67e98c056b12efc6d8bc66c3962090ab47dc80209cd4126e84a8c8504"
+      },
+      "encoder_preserved_mixed_candidate": {
+        "checkpoint": "runs/special_direct_eval/replay_final_mixed.pt",
+        "uji_validation": {
+          "nll": -3.2928396624662644,
+          "offset_nll": -3.4391608527671718,
+          "pen_nll": 0.14632119030090754
+        },
+        "uji_test_report_only": {
+          "nll": -3.5317694271697055,
+          "offset_nll": -3.6701494942309068,
+          "pen_nll": 0.13838006706120135
+        },
+        "hybrid_validation": {
+          "model_best_of_8": {
+            "reranker_top1": 0.782051282051282,
+            "reranker_requested_logp": -0.7604133486747742,
+            "chamfer_mm": 0.8395329112127043,
+            "n_glyphs": 312
+          },
+          "hybrid_best_of_4": {
+            "reranker_top1": 0.8717948717948718,
+            "reranker_requested_logp": -0.6075167655944824,
+            "chamfer_mm": 0.8416374062227189,
+            "n_glyphs": 312
+          }
+        },
+        "direct_source_geometry_separate_validation_nll": {
+          "nll": -2.997268054642617,
+          "offset_nll": -3.1483363327580616,
+          "pen_nll": 0.15106827811544432
+        },
+        "style_metrics": {
+          "image_vectorizer_original": {
+            "flowing_slant": {
+              "raw_lstm_chamfer_normalized": 0.12548604094937194,
+              "best4_lstm_chamfer_normalized": 0.11230405702896257,
+              "default_control_chamfer_normalized": 0.10907840932353331,
+              "raw_lstm_abs_slant_difference": 0.34983587790458986
+            },
+            "wide_angular": {
+              "raw_lstm_chamfer_normalized": 0.10334536668553439,
+              "best4_lstm_chamfer_normalized": 0.12278797527693233,
+              "default_control_chamfer_normalized": 0.11790693986551573,
+              "raw_lstm_abs_slant_difference": 0.18282564644560134
+            },
+            "bold_calligraphic": {
+              "raw_lstm_chamfer_normalized": 0.1534573117520326,
+              "best4_lstm_chamfer_normalized": 0.16229320282936185,
+              "default_control_chamfer_normalized": 0.14537608216554063,
+              "raw_lstm_abs_slant_difference": 0.36694955573279386
+            }
+          },
+          "image_vectorizer_separate_validation": {
+            "flowing_slant": {
+              "raw_lstm_chamfer_normalized": 0.13144246757068648,
+              "best4_lstm_chamfer_normalized": 0.11959637636046194,
+              "default_control_chamfer_normalized": 0.11922894843403958,
+              "raw_lstm_abs_slant_difference": 0.3938039739818022
+            },
+            "wide_angular": {
+              "raw_lstm_chamfer_normalized": 0.12213466023280467,
+              "best4_lstm_chamfer_normalized": 0.1426690576000395,
+              "default_control_chamfer_normalized": 0.12596490423404644,
+              "raw_lstm_abs_slant_difference": 0.21322343346411946
+            },
+            "bold_calligraphic": {
+              "raw_lstm_chamfer_normalized": 0.09811663694991556,
+              "best4_lstm_chamfer_normalized": 0.098008708773321,
+              "default_control_chamfer_normalized": 0.0976711424814459,
+              "raw_lstm_abs_slant_difference": 0.20148822230614918
+            }
+          },
+          "direct_source_geometry_original": {
+            "flowing_slant": {
+              "raw_lstm_chamfer_normalized": 0.11617631237149763,
+              "best4_lstm_chamfer_normalized": 0.11874289241578512,
+              "default_control_chamfer_normalized": 0.1121505715344464,
+              "raw_lstm_abs_slant_difference": 0.3179448404514552
+            },
+            "wide_angular": {
+              "raw_lstm_chamfer_normalized": 0.1104944149143106,
+              "best4_lstm_chamfer_normalized": 0.11096592241908586,
+              "default_control_chamfer_normalized": 0.12114231618256406,
+              "raw_lstm_abs_slant_difference": 0.20798326270978046
+            },
+            "bold_calligraphic": {
+              "raw_lstm_chamfer_normalized": 0.10046919971705108,
+              "best4_lstm_chamfer_normalized": 0.10735282704376915,
+              "default_control_chamfer_normalized": 0.10209501701471156,
+              "raw_lstm_abs_slant_difference": 0.2247025382494294
+            }
+          },
+          "direct_source_geometry_separate_validation": {
+            "flowing_slant": {
+              "raw_lstm_chamfer_normalized": 0.10029782725275212,
+              "best4_lstm_chamfer_normalized": 0.10252170654258459,
+              "default_control_chamfer_normalized": 0.10040020787669385,
+              "raw_lstm_abs_slant_difference": 0.2689014650176078
+            },
+            "wide_angular": {
+              "raw_lstm_chamfer_normalized": 0.12893677275061105,
+              "best4_lstm_chamfer_normalized": 0.11441372323518725,
+              "default_control_chamfer_normalized": 0.12728408096182647,
+              "raw_lstm_abs_slant_difference": 0.21522288671484424
+            },
+            "bold_calligraphic": {
+              "raw_lstm_chamfer_normalized": 0.09731568759881572,
+              "best4_lstm_chamfer_normalized": 0.10446717215512412,
+              "default_control_chamfer_normalized": 0.09662633323130436,
+              "raw_lstm_abs_slant_difference": 0.17261071797866376
+            }
+          }
+        },
+        "checkpoint_sha256": "0f88682bf6a212b1c559b7e5abbeff2b28c660d974fcc43de4bfb84ea9c628cb"
+      },
+      "decision": "Intermediate checkpoint; continued because combined validation was still improving."
+    },
+    "direct_replay_additional_48_epochs": {
+      "tag": "arena_special_direct_replay_long",
+      "epochs_run": 48,
+      "best_epoch": 45,
+      "best_combined_validation_nll": -3.293532984574759,
+      "resume": "runs/special_direct_eval/replay_final.pt",
+      "total_direct_replay_epochs_from_original_serving": 72,
+      "full_candidate": {
+        "checkpoint": "runs/special_direct_eval/replay_long_final.pt",
+        "uji_validation": {
+          "nll": -3.3047129048960313,
+          "offset_nll": -3.4506804897060817,
+          "pen_nll": 0.14596758481005068
+        },
+        "uji_test_report_only": {
+          "nll": -3.5415241235143613,
+          "offset_nll": -3.6796007888619093,
+          "pen_nll": 0.13807666534754828
+        },
+        "hybrid_validation": {
+          "model_best_of_8": {
+            "reranker_top1": 0.7916666666666666,
+            "reranker_requested_logp": -0.8730137944221497,
+            "chamfer_mm": 0.8186096691741043,
+            "n_glyphs": 312
+          },
+          "hybrid_best_of_4": {
+            "reranker_top1": 0.7692307692307693,
+            "reranker_requested_logp": -0.8509588241577148,
+            "chamfer_mm": 0.8439030658348449,
+            "n_glyphs": 312
+          }
+        },
+        "direct_source_geometry_separate_validation_nll": {
+          "nll": -3.087432719938308,
+          "offset_nll": -3.2347744205777427,
+          "pen_nll": 0.14734170063943489
+        },
+        "style_metrics": {
+          "image_vectorizer_original": {
+            "flowing_slant": {
+              "raw_lstm_chamfer_normalized": 0.11640764764018191,
+              "best4_lstm_chamfer_normalized": 0.10371034142206088,
+              "default_control_chamfer_normalized": 0.11125238029099,
+              "raw_lstm_abs_slant_difference": 0.32841755690417
+            },
+            "wide_angular": {
+              "raw_lstm_chamfer_normalized": 0.10318397060762184,
+              "best4_lstm_chamfer_normalized": 0.11661475833433323,
+              "default_control_chamfer_normalized": 0.11423939532952765,
+              "raw_lstm_abs_slant_difference": 0.19199263160790142
+            },
+            "bold_calligraphic": {
+              "raw_lstm_chamfer_normalized": 0.1479675558521839,
+              "best4_lstm_chamfer_normalized": 0.16348785399582447,
+              "default_control_chamfer_normalized": 0.13784020170561265,
+              "raw_lstm_abs_slant_difference": 0.3820721733459573
+            }
+          },
+          "image_vectorizer_separate_validation": {
+            "flowing_slant": {
+              "raw_lstm_chamfer_normalized": 0.12715568702576716,
+              "best4_lstm_chamfer_normalized": 0.13173722002302266,
+              "default_control_chamfer_normalized": 0.12045836140327973,
+              "raw_lstm_abs_slant_difference": 0.3921492188141941
+            },
+            "wide_angular": {
+              "raw_lstm_chamfer_normalized": 0.11478150811836296,
+              "best4_lstm_chamfer_normalized": 0.12073668978215234,
+              "default_control_chamfer_normalized": 0.11947287319627654,
+              "raw_lstm_abs_slant_difference": 0.18236135520874464
+            },
+            "bold_calligraphic": {
+              "raw_lstm_chamfer_normalized": 0.09545878538163798,
+              "best4_lstm_chamfer_normalized": 0.09456907605333148,
+              "default_control_chamfer_normalized": 0.09252302314980274,
+              "raw_lstm_abs_slant_difference": 0.20083706170128002
+            }
+          },
+          "direct_source_geometry_original": {
+            "flowing_slant": {
+              "raw_lstm_chamfer_normalized": 0.1070481658265972,
+              "best4_lstm_chamfer_normalized": 0.11609077624992527,
+              "default_control_chamfer_normalized": 0.11325065033239719,
+              "raw_lstm_abs_slant_difference": 0.362111989034306
+            },
+            "wide_angular": {
+              "raw_lstm_chamfer_normalized": 0.11291725700881827,
+              "best4_lstm_chamfer_normalized": 0.10496828904586979,
+              "default_control_chamfer_normalized": 0.11779458321752308,
+              "raw_lstm_abs_slant_difference": 0.21257260271376605
+            },
+            "bold_calligraphic": {
+              "raw_lstm_chamfer_normalized": 0.09984607595804583,
+              "best4_lstm_chamfer_normalized": 0.10261454879412331,
+              "default_control_chamfer_normalized": 0.08886453007521503,
+              "raw_lstm_abs_slant_difference": 0.2286840834664137
+            }
+          },
+          "direct_source_geometry_separate_validation": {
+            "flowing_slant": {
+              "raw_lstm_chamfer_normalized": 0.10517550682081575,
+              "best4_lstm_chamfer_normalized": 0.1004756926047897,
+              "default_control_chamfer_normalized": 0.1004679001385712,
+              "raw_lstm_abs_slant_difference": 0.30288795340266716
+            },
+            "wide_angular": {
+              "raw_lstm_chamfer_normalized": 0.12199476852537702,
+              "best4_lstm_chamfer_normalized": 0.11882806311461244,
+              "default_control_chamfer_normalized": 0.12095733512176757,
+              "raw_lstm_abs_slant_difference": 0.1616523712772413
+            },
+            "bold_calligraphic": {
+              "raw_lstm_chamfer_normalized": 0.10778940466715956,
+              "best4_lstm_chamfer_normalized": 0.09809340882419058,
+              "default_control_chamfer_normalized": 0.0919890776844822,
+              "raw_lstm_abs_slant_difference": 0.2130440334459243
+            }
+          }
+        },
+        "checkpoint_sha256": "2a4a5b3f1ec015de6bb504beaf74b8e9dc206aac198531020b18795e96d77765"
+      },
+      "encoder_preserved_mixed_candidate": {
+        "checkpoint": "runs/special_direct_eval/replay_long_final_mixed.pt",
+        "uji_validation": {
+          "nll": -3.301679506367681,
+          "offset_nll": -3.447565240946488,
+          "pen_nll": 0.145885734578807
+        },
+        "uji_test_report_only": {
+          "nll": -3.5420618324319526,
+          "offset_nll": -3.680107860517265,
+          "pen_nll": 0.13804602808531274
+        },
+        "hybrid_validation": {
+          "model_best_of_8": {
+            "reranker_top1": 0.7596153846153846,
+            "reranker_requested_logp": -0.8587266206741333,
+            "chamfer_mm": 0.8129681780583936,
+            "n_glyphs": 312
+          },
+          "hybrid_best_of_4": {
+            "reranker_top1": 0.8717948717948718,
+            "reranker_requested_logp": -0.6075167655944824,
+            "chamfer_mm": 0.8416374062227189,
+            "n_glyphs": 312
+          }
+        },
+        "direct_source_geometry_separate_validation_nll": {
+          "nll": -3.0862578044916806,
+          "offset_nll": -3.233494627820376,
+          "pen_nll": 0.14723682332869545
+        },
+        "style_metrics": {
+          "image_vectorizer_original": {
+            "flowing_slant": {
+              "raw_lstm_chamfer_normalized": 0.10990848314149651,
+              "best4_lstm_chamfer_normalized": 0.10572045069369759,
+              "default_control_chamfer_normalized": 0.11125238029099,
+              "raw_lstm_abs_slant_difference": 0.33045659280684037
+            },
+            "wide_angular": {
+              "raw_lstm_chamfer_normalized": 0.10476573615538723,
+              "best4_lstm_chamfer_normalized": 0.12171157264088982,
+              "default_control_chamfer_normalized": 0.11423939532952765,
+              "raw_lstm_abs_slant_difference": 0.16819060466854435
+            },
+            "bold_calligraphic": {
+              "raw_lstm_chamfer_normalized": 0.15271303729203728,
+              "best4_lstm_chamfer_normalized": 0.16035447634612612,
+              "default_control_chamfer_normalized": 0.13784020170561265,
+              "raw_lstm_abs_slant_difference": 0.40268305953457156
+            }
+          },
+          "image_vectorizer_separate_validation": {
+            "flowing_slant": {
+              "raw_lstm_chamfer_normalized": 0.14219243981496515,
+              "best4_lstm_chamfer_normalized": 0.12482688435524686,
+              "default_control_chamfer_normalized": 0.12045836140327973,
+              "raw_lstm_abs_slant_difference": 0.3995814616526823
+            },
+            "wide_angular": {
+              "raw_lstm_chamfer_normalized": 0.11950412407406104,
+              "best4_lstm_chamfer_normalized": 0.11634072676746414,
+              "default_control_chamfer_normalized": 0.11947287319627654,
+              "raw_lstm_abs_slant_difference": 0.2009959378089311
+            },
+            "bold_calligraphic": {
+              "raw_lstm_chamfer_normalized": 0.0971884476055962,
+              "best4_lstm_chamfer_normalized": 0.09545600420200916,
+              "default_control_chamfer_normalized": 0.09252302314980274,
+              "raw_lstm_abs_slant_difference": 0.1960771712416409
+            }
+          },
+          "direct_source_geometry_original": {
+            "flowing_slant": {
+              "raw_lstm_chamfer_normalized": 0.11494023443164585,
+              "best4_lstm_chamfer_normalized": 0.11103048990860606,
+              "default_control_chamfer_normalized": 0.11325065033239719,
+              "raw_lstm_abs_slant_difference": 0.28164405925600977
+            },
+            "wide_angular": {
+              "raw_lstm_chamfer_normalized": 0.11224213411526317,
+              "best4_lstm_chamfer_normalized": 0.11196813956369094,
+              "default_control_chamfer_normalized": 0.11779458321752308,
+              "raw_lstm_abs_slant_difference": 0.21252897594352396
+            },
+            "bold_calligraphic": {
+              "raw_lstm_chamfer_normalized": 0.10279415269952703,
+              "best4_lstm_chamfer_normalized": 0.10043732353842907,
+              "default_control_chamfer_normalized": 0.08886453007521503,
+              "raw_lstm_abs_slant_difference": 0.22540726275425696
+            }
+          },
+          "direct_source_geometry_separate_validation": {
+            "flowing_slant": {
+              "raw_lstm_chamfer_normalized": 0.10424001875656658,
+              "best4_lstm_chamfer_normalized": 0.10186587418614902,
+              "default_control_chamfer_normalized": 0.1004679001385712,
+              "raw_lstm_abs_slant_difference": 0.27617184035395065
+            },
+            "wide_angular": {
+              "raw_lstm_chamfer_normalized": 0.12192400965654299,
+              "best4_lstm_chamfer_normalized": 0.1227722770677527,
+              "default_control_chamfer_normalized": 0.12095733512176757,
+              "raw_lstm_abs_slant_difference": 0.17691336787297404
+            },
+            "bold_calligraphic": {
+              "raw_lstm_chamfer_normalized": 0.09789488576301107,
+              "best4_lstm_chamfer_normalized": 0.10734239922164004,
+              "default_control_chamfer_normalized": 0.0919890776844822,
+              "raw_lstm_abs_slant_difference": 0.21457953079544623
+            }
+          }
+        },
+        "checkpoint_sha256": "20eac439ebca481e19a73f54ecc05d51ba1cc09eda9f196773f890398129cc37"
+      },
+      "decision": "Rejected for serving: full improves UJI/model metrics but regresses hybrid top-1; mixed preserves hybrid top-1 but regresses model top-1, and visual style reproduction remains inconsistent."
+    },
+    "encoder_only_frozen_decoder": {
+      "tag": "arena_special_encoder",
+      "epochs_run": 21,
+      "trainable_parameters": 193024,
+      "total_parameters": 647483,
+      "best_combined_epoch": 13,
+      "best_direct_epoch": 21,
+      "combined_checkpoint": {
+        "checkpoint": "runs/special_direct_eval/encoder_final_combined.pt",
+        "uji_validation": {
+          "nll": -3.285342845152271,
+          "offset_nll": -3.4322610930958795,
+          "pen_nll": 0.14691824794360875
+        },
+        "uji_test_report_only": {
+          "nll": -3.5211335783785707,
+          "offset_nll": -3.6597916124098697,
+          "pen_nll": 0.13865803403129914
+        },
+        "hybrid_validation": {
+          "model_best_of_8": {
+            "reranker_top1": 0.7660256410256411,
+            "reranker_requested_logp": -0.8635141253471375,
+            "chamfer_mm": 0.8115474223321879,
+            "n_glyphs": 312
+          },
+          "hybrid_best_of_4": {
+            "reranker_top1": 0.8205128205128205,
+            "reranker_requested_logp": -0.8207150101661682,
+            "chamfer_mm": 0.8494854456099421,
+            "n_glyphs": 312
+          }
+        },
+        "direct_source_geometry_separate_validation_nll": {
+          "nll": -2.868003126954573,
+          "offset_nll": -3.0216240002721926,
+          "pen_nll": 0.15362087331761953
+        },
+        "style_metrics": {
+          "image_vectorizer_original": {
+            "flowing_slant": {
+              "raw_lstm_chamfer_normalized": 0.12057298580885673,
+              "best4_lstm_chamfer_normalized": 0.11042932715756523,
+              "default_control_chamfer_normalized": 0.11042824066424138,
+              "raw_lstm_abs_slant_difference": 0.34246351506516515
+            },
+            "wide_angular": {
+              "raw_lstm_chamfer_normalized": 0.10753903031485973,
+              "best4_lstm_chamfer_normalized": 0.11437756022040815,
+              "default_control_chamfer_normalized": 0.11081411260049781,
+              "raw_lstm_abs_slant_difference": 0.2586670693926169
+            },
+            "bold_calligraphic": {
+              "raw_lstm_chamfer_normalized": 0.155869787834811,
+              "best4_lstm_chamfer_normalized": 0.16651125193995678,
+              "default_control_chamfer_normalized": 0.1484633935348775,
+              "raw_lstm_abs_slant_difference": 0.3899785081143347
+            }
+          },
+          "image_vectorizer_separate_validation": {
+            "flowing_slant": {
+              "raw_lstm_chamfer_normalized": 0.12960793734684495,
+              "best4_lstm_chamfer_normalized": 0.12517925730627152,
+              "default_control_chamfer_normalized": 0.12072956361474331,
+              "raw_lstm_abs_slant_difference": 0.37365547053970993
+            },
+            "wide_angular": {
+              "raw_lstm_chamfer_normalized": 0.10533294504033722,
+              "best4_lstm_chamfer_normalized": 0.137938953058232,
+              "default_control_chamfer_normalized": 0.12287308930237195,
+              "raw_lstm_abs_slant_difference": 0.17516671990876526
+            },
+            "bold_calligraphic": {
+              "raw_lstm_chamfer_normalized": 0.09748730251269448,
+              "best4_lstm_chamfer_normalized": 0.10480346857100133,
+              "default_control_chamfer_normalized": 0.10655197063869858,
+              "raw_lstm_abs_slant_difference": 0.25275760058191177
+            }
+          },
+          "direct_source_geometry_original": {
+            "flowing_slant": {
+              "raw_lstm_chamfer_normalized": 0.12392020559022675,
+              "best4_lstm_chamfer_normalized": 0.11222961242586198,
+              "default_control_chamfer_normalized": 0.11256402677428032,
+              "raw_lstm_abs_slant_difference": 0.36512009997380374
+            },
+            "wide_angular": {
+              "raw_lstm_chamfer_normalized": 0.1108472001759409,
+              "best4_lstm_chamfer_normalized": 0.11698739945432239,
+              "default_control_chamfer_normalized": 0.11368180147115696,
+              "raw_lstm_abs_slant_difference": 0.23600438066731905
+            },
+            "bold_calligraphic": {
+              "raw_lstm_chamfer_normalized": 0.10595276712463726,
+              "best4_lstm_chamfer_normalized": 0.09399728732321026,
+              "default_control_chamfer_normalized": 0.09941646485780692,
+              "raw_lstm_abs_slant_difference": 0.2209078496511082
+            }
+          },
+          "direct_source_geometry_separate_validation": {
+            "flowing_slant": {
+              "raw_lstm_chamfer_normalized": 0.1015132781316084,
+              "best4_lstm_chamfer_normalized": 0.09788594247041887,
+              "default_control_chamfer_normalized": 0.11266583631672941,
+              "raw_lstm_abs_slant_difference": 0.2760123566540055
+            },
+            "wide_angular": {
+              "raw_lstm_chamfer_normalized": 0.12663159908766342,
+              "best4_lstm_chamfer_normalized": 0.12796125504577302,
+              "default_control_chamfer_normalized": 0.12220099772974258,
+              "raw_lstm_abs_slant_difference": 0.18963593504758966
+            },
+            "bold_calligraphic": {
+              "raw_lstm_chamfer_normalized": 0.11138406349735745,
+              "best4_lstm_chamfer_normalized": 0.09913786311157549,
+              "default_control_chamfer_normalized": 0.10736984282931646,
+              "raw_lstm_abs_slant_difference": 0.22914514072514341
+            }
+          }
+        },
+        "checkpoint_sha256": "d3f32875292c74f707b1933d2d777a9862be1a8d09b1084a83c3e6fce61830e0"
+      },
+      "direct_checkpoint": {
+        "checkpoint": "runs/special_direct_eval/encoder_final_direct.pt",
+        "uji_validation": {
+          "nll": -3.284692032188027,
+          "offset_nll": -3.431610568769866,
+          "pen_nll": 0.14691853658183895
+        },
+        "uji_test_report_only": {
+          "nll": -3.521304190571573,
+          "offset_nll": -3.6599173206206466,
+          "pen_nll": 0.1386131300490737
+        },
+        "hybrid_validation": {
+          "model_best_of_8": {
+            "reranker_top1": 0.7724358974358975,
+            "reranker_requested_logp": -0.8723956346511841,
+            "chamfer_mm": 0.8068164313705213,
+            "n_glyphs": 312
+          },
+          "hybrid_best_of_4": {
+            "reranker_top1": 0.8237179487179487,
+            "reranker_requested_logp": -0.7751945853233337,
+            "chamfer_mm": 0.8397252864945488,
+            "n_glyphs": 312
+          }
+        },
+        "direct_source_geometry_separate_validation_nll": {
+          "nll": -2.8708787413329175,
+          "offset_nll": -3.0246080719514454,
+          "pen_nll": 0.1537293306185282
+        },
+        "checkpoint_sha256": "53a0481068d1ded285cf45a12e7a51c7d01bfaf6742d24ac42794a66d276ab98"
+      },
+      "decision": "Rejected for serving: hybrid top-1 regressed despite small NLL improvements; decoder remained frozen."
+    },
+    "stopped_slow_direct_run": {
+      "tag": "arena_special_direct_nodropout",
+      "epochs_completed": 6,
+      "history": "runs/arena_special_direct_nodropout/history.json",
+      "evaluation": "runs/special_long_eval/direct_epoch6_summary.json",
+      "reason": "Stopped for diminishing NLL gains and hybrid regression; subsequent replay runs continued the experiment."
+    },
+    "split_and_provenance": {
+      "direct_audit": {
+        "samples_total": 10043,
+        "split_counts": {
+          "train": 5940,
+          "val": 983,
+          "test": 3120
+        },
+        "source_counts": {
+          "uji-pen-characters-v2": 9360,
+          "synthetic-flowing_slant-train-repeat": 228,
+          "synthetic-wide_angular-train-repeat": 228,
+          "synthetic-bold_calligraphic-train-repeat": 180,
+          "synthetic-flowing_slant-val": 18,
+          "synthetic-wide_angular-val": 16,
+          "synthetic-bold_calligraphic-val": 13
+        },
+        "writer_split_conflicts": {},
+        "synthetic_train_samples": 636,
+        "synthetic_validation_samples": 47,
+        "note": "Temporary direct-source-geometry experiment; no synthetic samples exported to serving."
+      },
+      "vectorized_audit": {
+        "samples_total": 10043,
+        "split_counts": {
+          "train": 5940,
+          "val": 983,
+          "test": 3120
+        },
+        "source_counts": {
+          "uji-pen-characters-v2": 9360,
+          "synthetic-flowing_slant-train-repeat": 228,
+          "synthetic-wide_angular-train-repeat": 228,
+          "synthetic-bold_calligraphic-train-repeat": 180,
+          "synthetic-flowing_slant-val": 18,
+          "synthetic-wide_angular-val": 16,
+          "synthetic-bold_calligraphic-val": 13
+        },
+        "writer_split_conflicts": {},
+        "synthetic_train_samples": 636,
+        "synthetic_validation_samples": 47,
+        "note": "Temporary synthetic few-shot experiment only; no synthetic samples are exported to serving or the glyph library."
+      },
+      "writer_disjoint": true,
+      "test_writers_used_for_selection": false,
+      "serving_npz_sha256": "94ed1f5ffae3b5db59e66390146c8e65e09f6ec0883c95294fc802321f5bcc3f",
+      "serving_checkpoint_sha256": "9f3bc178a95f50f858f478a870959c7aba89467dfeeb0e157fb50574870e7f9e",
+      "serving_files_changed": false
+    },
+    "visual_review": {
+      "result": "The model still produces its own thin/clumsy writing, with occasional character substitutions or truncations; reliable reproduction of all three reference styles is not established.",
+      "vectorizer_limitations": "Examples include a two-point bold g and a nine-stroke M after skeleton tracing; image vectorization cannot recover exact pen timing or stroke order.",
+      "rendering_confound": "Reference stroke widths are 3/2/5 px, while comparison sheets use 2.2 px. The width diagnostic is a confound check, not a model improvement or serving change.",
+      "comparison_sheets": [
+        "runs/special_style_test_baseline/same_text_comparison.png",
+        "runs/special_style_test_replay_long_final_vectorized/same_text_comparison.png",
+        "runs/special_style_test_replay_long_final_mixed_vectorized/same_text_comparison.png",
+        "runs/special_validation_replay_long_final_vectorized/same_text_comparison.png",
+        "runs/special_style_test_direct_replay_long_final/same_text_comparison.png",
+        "runs/special_style_test_encoder_final_combined_vectorized/same_text_comparison.png",
+        "runs/special_width_diagnostic/width_comparison.png"
+      ]
+    },
+    "decision": {
+      "serving_exported": false,
+      "serving_checkpoint": "runs/current_serving/best.pt",
+      "reason": "No candidate dominates on held-out validation. The final full direct replay improves UJI validation NLL to -3.3047129048960313 and model best-of-8 top-1 to 0.7916666666666666, but hybrid best-of-4 top-1 falls to 0.7692307692307693. The mixed candidate preserves hybrid top-1 at 0.8717948717948718 but model top-1 falls to 0.7596153846153846. Encoder-only candidates also regress hybrid top-1. Visual style transfer remains inadequate. Serving therefore remains unchanged.",
+      "permanent_dataset_added": false,
+      "examples_changed": false
+    }
   }
 }
