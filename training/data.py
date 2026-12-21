@@ -31,13 +31,18 @@ VAL_WRITERS = ["UJI_W05", "UJI_W10", "UPV_W23", "UPV_W34", "UPV_W47", "UPV_W56"]
 @dataclass
 class Sample:
     char: str
-    writer: str  # e.g. "UPV_W23"
-    rep: int  # session 1 or 2
+    writer: str  # e.g. "UPV_W23" or "PD_tra_W12"
+    rep: int  # session 1 or 2 (source repetition for additional data)
     pool: str  # "trn" or "tst" (official UJI split)
     strokes: list  # list of (n, 2) float arrays, mm, resampled
+    split_override: str | None = None  # explicit writer-disjoint split for extra sources
+    source: str = "uji-pen-characters-v2"
 
     @property
     def split(self) -> str:
+        # Older ignored cache files predate these optional fields.
+        if getattr(self, "split_override", None) is not None:
+            return self.split_override
         if self.pool == "tst":
             return "test"
         return "val" if self.writer in VAL_WRITERS else "train"
@@ -77,22 +82,33 @@ def parse_raw(path: Path = RAW_FILE):
         i += 2 + n
 
 
-def load(rebuild: bool = False) -> list[Sample]:
+def load(rebuild: bool = False, additional: bool = False) -> list[Sample]:
+    """Load UJI, optionally adding the disjoint Pendigits training source.
+
+    The default remains UJI-only so existing exports and evaluations are
+    reproducible.  ``additional=True`` appends Pendigits only after the UJI
+    cache has been loaded; the extra source never changes UJI's val/test split.
+    """
     if CACHE_FILE.exists() and not rebuild:
         with open(CACHE_FILE, "rb") as f:
-            return pickle.load(f)
-    download()
-    samples = []
-    for char, sid, strokes in parse_raw():
-        if char not in CHAR_INDEX:
-            continue  # Spanish letters and non-ASCII symbols are not used
-        pool, site, w, rep = sid.split("_")[0], sid.split("_")[1], *sid.split("_")[2].split("-")
-        glyph = clip_glyph(resample_glyph(strokes))
-        if not glyph:
-            continue
-        samples.append(Sample(char, f"{site}_{w}", int(rep), pool, glyph))
-    with open(CACHE_FILE, "wb") as f:
-        pickle.dump(samples, f)
+            samples = pickle.load(f)
+    else:
+        download()
+        samples = []
+        for char, sid, strokes in parse_raw():
+            if char not in CHAR_INDEX:
+                continue  # Spanish letters and non-ASCII symbols are not used
+            pool, site, w, rep = sid.split("_")[0], sid.split("_")[1], *sid.split("_")[2].split("-")
+            glyph = clip_glyph(resample_glyph(strokes))
+            if not glyph:
+                continue
+            samples.append(Sample(char, f"{site}_{w}", int(rep), pool, glyph))
+        with open(CACHE_FILE, "wb") as f:
+            pickle.dump(samples, f)
+    if additional:
+        # Import lazily: pen_digits imports Sample from this module.
+        from training.pen_digits import load_pendigits
+        samples = list(samples) + load_pendigits(samples)
     return samples
 
 

@@ -8,6 +8,8 @@ Trainiert wurde ein stilkonditioniertes LSTM mit Mixture-Density-Ausgabe auf **9
 
 Die sechste Runde (`ft6`, 24 Epochen, bestes Ergebnis Epoche 4) erreichte Validierungs-NLL **−2,7226**, aber Test-NLL **−2,8759** und keine durchgehend bessere visuelle Ausgabe. Sie wurde daher **nicht exportiert** und ersetzt den Serving-Checkpoint nicht. Reproduzierbare Details und die verworfenen Experimente stehen in [`training_report.json`](training_report.json).
 
+Ein späterer Lauf mit Pendigits-Zusatz (`arena_pd_ft2`) erreichte auf den ursprünglichen UJI-Validierungsdaten NLL **−2,7146** (Serving: −2,7123) und auf den Testdaten **−2,8739** (Serving: −2,8658). Die kleine Validierungsverbesserung und die visuelle Stichprobe rechtfertigten keinen Export; die Pen-NLL auf Validierung verschlechterte sich zudem leicht. **Der Serving-LSTM bleibt unverändert ft5.**
+
 ### Deutlich lesbarere Hybrid-Inferenz
 
 Die visuelle Verbesserung kommt aus einem zusätzlichen, qualitätsfokussierten Inferenzpfad: `fontgen/model/glyph_library.npz` und `.json` enthalten **5.304 echte Glyphen ausschließlich aus den 34 Train-Schreibern**. Der Export speichert außerdem Train-Style-Vektoren und vorab berechnete MLP-Qualitätsscores. Validierungs- und Testglyphen sowie Nutzerdaten werden nie in diesen Pool kopiert. Die Laufzeit benötigt kein PyTorch und keine Rohdaten; die bisherigen NumPy-/Pillow-Abhängigkeiten bleiben bestehen. Das LSTM bleibt für Style-Konditionierung und als Fallback für nicht abgedeckte Zeichen zuständig.
@@ -22,6 +24,8 @@ Auf den sechs Validierungs-Schreibenden wurden Session-1-Glyphen als Stil-/Kalib
 Der unabhängige Zeichen-CNN wurde ausschließlich auf Train-Schreibern trainiert (Validierungs-Top-1 76,75 %, Top-5 97,18 %). Die Auswahl erfolgte anhand der Metriken der Validierungs-Schreibenden und visueller Prüfung, nicht anhand der Test-Schreiber. Die finale Übersicht mit sechs weiteren Beispielen liegt unter [`examples/quality_contact.png`](examples/quality_contact.png).
 
 Die UJI-Daten sind reale Tablet-Stifttrajektorien unter **CC BY 4.0**. Die ursprüngliche Datei liegt lokal unter `data/ujipenchars2.txt` (nicht in Git); Quellenangabe: Prat et al., UJI Pen Characters v2, UCI DOI [10.24432/C5FG8S](https://doi.org/10.24432/C5FG8S). Derselbe Quellenvermerk gilt für den exportierten Glyphenpool. Modell und Bericht liegen in `fontgen/model/` und `training_report.json`.
+
+Für optionales zusätzliches Training steht Pendigits (Alpaydin und Alimoglu, 1998; [UCI Datensatz](https://archive.ics.uci.edu/dataset/81/pen+based+recognition+of+handwritten+digits), **CC BY 4.0**) zur Verfügung. Die verarbeiteten NPZ-Dateien liegen lokal unter `data/penstroke/` und sind nicht in Git. Der Loader übernimmt nur die Pendigits-Quelle, nicht die anders gesplittete UJI-Kopie im Penstroke-Archiv. Writer dürfen weder innerhalb Pendigits noch zwischen Pendigits und UJI in unterschiedlichen Splits auftreten.
 
 ## Ausführen
 
@@ -74,6 +78,13 @@ Ein vorhandener PyTorch-Checkpoint kann mit `--resume` weiter trainiert werden. 
 ```bash
 PYTHONPATH=. python training/train.py --tag my_finetune --resume runs/my_run/best.pt \
   --lr 0.0002 --max-epochs 120 --patience 20 --device cpu --threads 3
+```
+
+Mit `--additional-data` werden die writer-disjunkten Pendigits-Strokes zusätzlich geladen. `--eval-uji-only` wählt Checkpoints weiterhin ausschließlich auf den ursprünglichen UJI-Validierungs-/Test-Schreibenden aus, statt die hinzugefügte Quelle zur Modellauswahl zu verwenden:
+
+```bash
+PYTHONPATH=. python training/train.py --tag my_pd_run --additional-data --eval-uji-only \
+  --resume runs/my_run/best.pt --lr 0.00001 --max-epochs 6 --device cpu --threads 2
 ```
 
 `training/export_hybrid.py` filtert vor dem Schreiben ausdrücklich auf `split == "train"`. `training/evaluate_hybrid.py` verwendet nur die sechs Validierungs-Schreibenden und dokumentiert, dass keine Test-Schreiber für Auswahl oder Evaluation verwendet werden. Optional kann ein unabhängiger, nur auf Train-Schreibern trainierter CNN als `--char-cnn` für die Evaluierung übergeben werden; er wird nicht zur Laufzeit benötigt.

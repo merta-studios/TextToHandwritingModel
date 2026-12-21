@@ -500,6 +500,31 @@
       "test_nll": -1.8670556430180438,
       "selected_for_inference": false,
       "selection_reason": "worse held-out validation/test NLL than the v1 baseline; not selected"
+    },
+    {
+      "tag": "arena_pd_ft2",
+      "source_dataset": "UJI Pen Characters v2 + Pendigits (additional)",
+      "training_epochs": 3,
+      "best_epoch": 1,
+      "params": 647483,
+      "data_counts": {
+        "train": 14277,
+        "validation": 1934,
+        "test": 4120
+      },
+      "data_writers": {
+        "train": 70,
+        "validation": 10,
+        "test": 24
+      },
+      "evaluation": "original UJI writers only (--eval-uji-only)",
+      "validation_nll": -2.7145652164737517,
+      "validation_pen_nll": 0.1512086943550917,
+      "test_nll": -2.873940722065808,
+      "resume_validation_nll": -2.7123043274119785,
+      "selected_for_inference": false,
+      "selection_reason": "The validation NLL improvement was only 0.0022608891 and the visual sample did not show a sufficient improvement; validation pen NLL slightly worsened. The serving ft5 checkpoint was not replaced. Test NLL is reported for completeness, not used for selection.",
+      "diagnostics": "runs/ft2_validation.json and runs/ft2_vs_serving.png (ignored run artifacts)"
     }
   ],
   "export": {
@@ -552,12 +577,14 @@
     "default_style_norm": 0.6576069593429565
   },
   "regression_tests": {
-    "model_and_handwriting": "4 tests passed",
+    "model_and_handwriting": "5 tests passed",
     "hybrid": "4 tests passed",
     "api": "5 tests passed",
-    "total": "13 tests passed"
+    "vectorization": "11 tests passed",
+    "pendigits_split_safety": "3 tests passed",
+    "total": "28 tests passed (full unittest discovery)"
   },
-  "evaluation_note": "LSTM checkpoint selection used validation NLL and visual review; ft6 was not exported. Hybrid quality selection and evaluation used validation writers only; test NLL is reported as final held-out evaluation, not used for tuning.",
+  "evaluation_note": "LSTM checkpoint selection used validation NLL and visual review; ft6 and the later Pendigits ft2 experiment were not exported. Hybrid quality selection and evaluation used validation writers only; test NLL is reported as final held-out evaluation, not used for tuning.",
   "hybrid_inference": {
     "name": "uji-train-glyph-library-v1",
     "serving_lstm_checkpoint": "arena_uji_v1_ft5_noaug_lr1e5_seed1 (unchanged)",
