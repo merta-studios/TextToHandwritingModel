@@ -73,15 +73,17 @@ def make_document(text, seed=42, temperature=.15, candidates=4, line_width=185, 
         width=max(1.4,xmax-xmin)
         if cursor+width+2>line_width and cursor>10:
             widest=max(widest,cursor); cursor=9.; line_y+=29.; line_count+=1
-        info=stats.get(ch,{'top':5.7,'bottom':12.7,'cx':6.8})
+        info=stats.get(ch,{'top':5.7,'bottom':12.7,'baseline':BASELINE_Y,'cx':6.8})
         sx=rng.uniform(.95,1.05); sy=rng.uniform(.97,1.04); slant=rng.uniform(-.025,.025)
         baseline=line_y+BASELINE_Y
-        # Align the character-specific learned baseline, with natural writer-size jitter.
+        # Align the writing baseline, not the bounding-box bottom.  For g, p, q,
+        # y and j the latter is a descender and would shift the whole glyph up.
+        glyph_baseline=float(info.get('baseline', BASELINE_Y))
         for path in glyph:
             transformed=[]
             for x,y in np.asarray(path):
                 xx=cursor+(float(x)-xmin)*sx
-                yy=baseline+(float(y)-float(info['bottom']))*sy
+                yy=baseline+(float(y)-glyph_baseline)*sy
                 xx+=slant*(baseline-yy)
                 transformed.append((xx,yy))
             if len(transformed)==1: transformed.append((transformed[0][0]+.03,transformed[0][1]+.02))

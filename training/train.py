@@ -69,6 +69,10 @@ def evaluate_nll(model, pool: Pool, groups, device, per_batch=4):
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--tag", required=True)
+    ap.add_argument("--additional-data", action="store_true",
+                    help="Add writer-disjoint Pendigits online strokes (CC BY 4.0).")
+    ap.add_argument("--eval-uji-only", action="store_true",
+                    help="Select checkpoints on the original UJI val/test writers, not the added source.")
     ap.add_argument("--resume", default=None, help="Initialize weights from a PyTorch checkpoint; optimizer starts fresh.")
     ap.add_argument("--hidden", type=int, default=256)
     ap.add_argument("--layers", type=int, default=1)
@@ -102,10 +106,15 @@ def main(argv=None):
     rng = np.random.default_rng(args.seed)
     device = torch.device(args.device)
 
-    samples = load()
+    samples = load(additional=args.additional_data)
     pools = {k: Pool([s for s in samples if s.split == k]) for k in ("train", "val", "test")}
-    val_refs = eval_groups(pools["val"], EVAL_K, 1)
-    test_refs = eval_groups(pools["test"], EVAL_K, 2)
+    if args.eval_uji_only:
+        eval_samples = [s for s in samples if getattr(s, "source", "uji-pen-characters-v2") == "uji-pen-characters-v2"]
+        eval_pools = {k: Pool([s for s in eval_samples if s.split == k]) for k in ("train", "val", "test")}
+    else:
+        eval_pools = pools
+    val_refs = eval_groups(eval_pools["val"], EVAL_K, 1)
+    test_refs = eval_groups(eval_pools["test"], EVAL_K, 2)
 
     cfg = ModelConfig(dec_hidden=args.hidden, dec_layers=args.layers, style_dim=args.style_dim,
                       n_mix=args.mix, dropout=args.dropout, use_style=not args.no_style,
@@ -129,7 +138,7 @@ def main(argv=None):
     if args.resume:
         # Keep the source checkpoint as the initial best so a fine-tuning run
         # cannot replace it with a merely better epoch of a worse model.
-        initial_val = evaluate_nll(model, pools["val"], val_refs, device)[0]
+        initial_val = evaluate_nll(model, eval_pools["val"], val_refs, device)[0]
         best, best_epoch = initial_val, 0
         torch.save({"cfg": cfg.to_dict(), "state": model.state_dict()}, out / "best.pt")
         print(f"[{args.tag}] resume val {initial_val:.4f} (epoch 0)", flush=True)
@@ -157,7 +166,7 @@ def main(argv=None):
             opt.step()
             run_loss += loss.item() * cnt.sum().item()
             run_n += cnt.sum().item()
-        val, val_off, val_pen = evaluate_nll(model, pools["val"], val_refs, device)
+        val, val_off, val_pen = evaluate_nll(model, eval_pools["val"], val_refs, device)
         lr = opt.param_groups[0]["lr"]
         if sched is not None:
             sched.step(val)
@@ -182,10 +191,13 @@ def main(argv=None):
     final_ckpt = "last.pt" if args.no_es else "best.pt"
     state = torch.load(out / final_ckpt, map_location=device)
     model.load_state_dict(state["state"])
-    val_final = evaluate_nll(model, pools["val"], val_refs, device)
-    test_final = evaluate_nll(model, pools["test"], test_refs, device)
+    val_final = evaluate_nll(model, eval_pools["val"], val_refs, device)
+    test_final = evaluate_nll(model, eval_pools["test"], test_refs, device)
     summary = {
         "tag": args.tag, "args": vars(args), "params": n_params, "epochs_run": len(history),
+        "data_counts": {k: len(v.samples) for k, v in pools.items()},
+        "data_writers": {k: len(v.by_writer) for k, v in pools.items()},
+        "eval_uji_only": args.eval_uji_only,
         "best_epoch": best_epoch, "best_val_nll": best, "train_seconds": total,
         "seconds_to_best": time_to_best, "used_checkpoint": final_ckpt,
         "val_nll": val_final[0], "test_nll": test_final[0], "test_offset_nll": test_final[1],
