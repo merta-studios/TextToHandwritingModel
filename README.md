@@ -4,11 +4,13 @@
 
 Hier ist ein **in diesem Workspace trainiertes und qualitätsverbessertes System** für Online-Handschrift. Es lernt Bewegungsfolgen eines digitalen Stifts aus echten menschlichen Strokes und gibt geordnete Stroke-Daten sowie PNG/SVG-Prüfbilder aus.
 
-Trainiert wurde ein stilkonditioniertes LSTM mit Mixture-Density-Ausgabe auf **9.360 isolierten Buchstaben-/Ziffern-/Zeichenbeispielen von 60 Schreibenden** aus **UJI Pen Characters v2**. Die Autorenaufteilung ist schreibenden-disjunkt: 5.304 Trainingsglyphen / 34 Schreibende, 936 Validierungsglyphen / 6 Schreibende und 3.120 Testglyphen / 20 Schreibende. Der ursprüngliche Lauf dauerte 34 Epochen mit Early Stopping (bestes Ergebnis bei Epoche 22; Validierungs-/Test-NLL −2,090/−2,233). Anschließend wurden sechs Fine-Tuning-Runden mit reduzierten Lernraten trainiert. Der exportierte LSTM-Checkpoint bleibt der fünfte Fine-Tuning-Lauf (`ft5`, Epoche 11 von 31; Validierungs-NLL **−2,7123**, Test-NLL **−2,8658**).
+Trainiert wurde ein stilkonditioniertes LSTM mit Mixture-Density-Ausgabe auf **9.360 isolierten Buchstaben-/Ziffern-/Zeichenbeispielen von 60 Schreibenden** aus **UJI Pen Characters v2**. Die Autorenaufteilung ist schreibenden-disjunkt: 5.304 Trainingsglyphen / 34 Schreibende, 936 Validierungsglyphen / 6 Schreibende und 3.120 Testglyphen / 20 Schreibende. Der ursprüngliche Lauf dauerte 34 Epochen mit Early Stopping (bestes Ergebnis bei Epoche 22; Validierungs-/Test-NLL −2,090/−2,233). Anschließend wurden sechs Fine-Tuning-Runden mit reduzierten Lernraten trainiert. Der vorherige exportierte LSTM-Checkpoint war der fünfte Fine-Tuning-Lauf (`ft5`, Epoche 11 von 31; Validierungs-NLL **−2,7123**, Test-NLL **−2,8658**).
 
-Die sechste Runde (`ft6`, 24 Epochen, bestes Ergebnis Epoche 4) erreichte Validierungs-NLL **−2,7226**, aber Test-NLL **−2,8759** und keine durchgehend bessere visuelle Ausgabe. Sie wurde daher **nicht exportiert** und ersetzt den Serving-Checkpoint nicht. Reproduzierbare Details und die verworfenen Experimente stehen in [`training_report.json`](training_report.json).
+Die sechste Runde (`ft6`, 24 Epochen, bestes Ergebnis Epoche 4) erreichte Validierungs-NLL **−2,7226**, aber Test-NLL **−2,8759** und keine durchgehend bessere visuelle Ausgabe. Sie wurde daher **nicht exportiert** und ersetzte damals den Serving-Checkpoint nicht. Reproduzierbare Details und die verworfenen Experimente stehen in [`training_report.json`](training_report.json).
 
-Ein späterer Lauf mit Pendigits-Zusatz (`arena_pd_ft2`) erreichte auf den ursprünglichen UJI-Validierungsdaten NLL **−2,7146** (Serving: −2,7123) und auf den Testdaten **−2,8739** (Serving: −2,8658). Die kleine Validierungsverbesserung und die visuelle Stichprobe rechtfertigten keinen Export; die Pen-NLL auf Validierung verschlechterte sich zudem leicht. **Der Serving-LSTM bleibt unverändert ft5.**
+Ein späterer Lauf mit Pendigits-Zusatz (`arena_pd_ft2`) erreichte auf den ursprünglichen UJI-Validierungsdaten NLL **−2,7146** (Serving: −2,7123) und auf den Testdaten **−2,8739** (Serving: −2,8658). Die kleine Validierungsverbesserung und die visuelle Stichprobe rechtfertigten keinen Export; die Pen-NLL auf Validierung verschlechterte sich zudem leicht. **Der damalige Serving-LSTM blieb unverändert ft5.**
+
+Der aktuelle Serving-LSTM wurde durch **40 weitere Fine-Tuning-Epochen** (16 + 24) mit source-balancierten UJI-/Pendigits-Trainingsdaten und während des Trainings deaktiviertem Dropout erzeugt. Er kombiniert den Decoder aus `arena_balanced_nodrop_cont` mit dem unveränderten ft5-Style-Encoder. Das ergibt Validierungs-NLL **−3,2776** und Test-NLL **−3,5212**. Glyphenpool und Reranker bleiben unverändert; der Hybridpfad behält seine validierten Werte. Details und die verworfenen langen Läufe stehen in [`training_report.json`](training_report.json).
 
 ### Deutlich lesbarere Hybrid-Inferenz
 
@@ -16,16 +18,16 @@ Die visuelle Verbesserung kommt aus einem zusätzlichen, qualitätsfokussierten 
 
 Auf den sechs Validierungs-Schreibenden wurden Session-1-Glyphen als Stil-/Kalibrierungsreferenzen und Session-2-Glyphen erst nach der Generation zur Shape-Bewertung verwendet:
 
-| Methode | Reranker-Top-1 | unabhängiger CNN-Top-1 | Chamfer (mm, kleiner besser) |
-|---|---:|---:|---:|
-| LSTM Best-of-8 | 73,08 % | 85,26 % | 0,830 |
-| Hybrid Best-of-4 | **87,18 %** | **94,87 %** | 0,842 |
+| Methode | Reranker-Top-1 | Chamfer (mm, kleiner besser) |
+|---|---:|---:|
+| LSTM Best-of-8 (aktueller Mixed-Stand) | 78,53 % | 0,832 |
+| Hybrid Best-of-4 (unverändert) | **87,18 %** | 0,842 |
 
-Der unabhängige Zeichen-CNN wurde ausschließlich auf Train-Schreibern trainiert (Validierungs-Top-1 76,75 %, Top-5 97,18 %). Die Auswahl erfolgte anhand der Metriken der Validierungs-Schreibenden und visueller Prüfung, nicht anhand der Test-Schreiber. Die finale Übersicht mit sechs weiteren Beispielen liegt unter [`examples/quality_contact.png`](examples/quality_contact.png).
+Der unabhängige Zeichen-CNN wurde ausschließlich auf Train-Schreibern trainiert (früherer ft5-Vergleich: Validierungs-Top-1 76,75 %, Top-5 97,18 %); für den Mixed-Stand wurde kein neuer CNN-Judge trainiert. Die Auswahl erfolgte anhand der Metriken der Validierungs-Schreibenden und visueller Prüfung, nicht anhand der Test-Schreiber. Die finale Übersicht mit sechs weiteren Beispielen liegt unter [`examples/quality_contact.png`](examples/quality_contact.png).
 
 Die UJI-Daten sind reale Tablet-Stifttrajektorien unter **CC BY 4.0**. Die ursprüngliche Datei liegt lokal unter `data/ujipenchars2.txt` (nicht in Git); Quellenangabe: Prat et al., UJI Pen Characters v2, UCI DOI [10.24432/C5FG8S](https://doi.org/10.24432/C5FG8S). Derselbe Quellenvermerk gilt für den exportierten Glyphenpool. Modell und Bericht liegen in `fontgen/model/` und `training_report.json`.
 
-Für optionales zusätzliches Training steht Pendigits (Alpaydin und Alimoglu, 1998; [UCI Datensatz](https://archive.ics.uci.edu/dataset/81/pen+based+recognition+of+handwritten+digits), **CC BY 4.0**) zur Verfügung. Die verarbeiteten NPZ-Dateien liegen lokal unter `data/penstroke/` und sind nicht in Git. Der Loader übernimmt nur die Pendigits-Quelle, nicht die anders gesplittete UJI-Kopie im Penstroke-Archiv. Writer dürfen weder innerhalb Pendigits noch zwischen Pendigits und UJI in unterschiedlichen Splits auftreten.
+Für optionales zusätzliches Training steht Pendigits (Alpaydin und Alimoglu, 1998; [UCI Datensatz](https://archive.ics.uci.edu/dataset/81/pen+based+recognition+of+handwritten+digits), **CC BY 4.0**) zur Verfügung. Die verarbeiteten NPZ-Dateien liegen lokal unter `data/penstroke/` und sind nicht in Git. Sie stammen aus dem dritten Processing-Archiv [`forbesjon2/penStroke`](https://github.com/forbesjon2/penStroke), Revision `0cb0e8ec10b21617e694ca61f3c53500b8f23d93`; das Archiv ist nicht als offizieller UCI-Mirror ausgewiesen. Die Originaldatensatz-Lizenz und die Archiv-Metadaten nennen CC BY 4.0. Der Loader übernimmt nur die Pendigits-Quelle, nicht die anders gesplittete UJI-Kopie im Penstroke-Archiv. Von 10.992 Archivzeilen werden nach 21 dokumentierten Ausschlüssen 10.971 Samples geladen. Writer dürfen weder innerhalb Pendigits noch zwischen Pendigits und UJI in unterschiedlichen Splits auftreten; der Audit fand keine Split-Konflikte.
 
 ## Ausführen
 
