@@ -660,7 +660,12 @@
         "runs/mixed_lstm_only_comparison.png",
         "runs/mixed_hybrid_comparison.png"
       ],
-      "result": "Inspected exported-model validation sheet and seed-7 LSTM/hybrid comparisons; readable output with some expected glyph imperfections. No test-writer tuning."
+      "result": "Inspected exported-model validation sheet and seed-7 LSTM/hybrid comparisons; readable output with some expected glyph imperfections. No test-writer tuning.",
+      "tracked_examples": {
+        "main": "examples/uji_handwriting.png",
+        "contact_sheet": "examples/quality_contact.png",
+        "result": "Regenerated with the current export and visually inspected; all four versioned example files changed."
+      }
     },
     "selection_note": "Hybrid selection used validation writers only. Test writers were not used for tuning or checkpoint selection."
   },
@@ -674,11 +679,28 @@
     "svg": "examples/uji_handwriting.svg",
     "contact_sheet": "examples/quality_contact.png",
     "pen_samples": 1291,
-    "strokes_sha256": "6c850db85640a8be544bc5555a18f198c80c68f7425384dd13504f5357a0560f",
-    "png_sha256": "a99314d6ff9738a444ebfa7bccff407740607365dc0a1d65918150e53e787103",
-    "svg_sha256": "0d18d7c0bfb3c2c43da699dccc99fc693bd91e5663aa6764aeedc552b9ac5589",
-    "contact_sheet_sha256": "8e9c78b0ec2d260232d83c8e31d49b2bd757b63beb9cc492bc9048403f1baaee",
-    "provenance_note": "Versioned example files are retained from the previous ft5 export. Current-code smoke-test outputs are in runs/post_long_example/; old and new weights produced identical strokes with the current code and seed 42."
+    "strokes_sha256": "0f17bf7f9ec33c45ab777c523dabda28e90afd106a073af3e02c21887d3e474d",
+    "png_sha256": "b493952325d37912d25f177e0f2a3a088caff1e8ab471a9f818b5c5280530918",
+    "svg_sha256": "bf37c637e6fe23e961a7f1ed2254777969ea0e65b95a7b1cc4d517c7fea44090",
+    "contact_sheet_sha256": "0a0b164f5aac62ee1cb435d6942ef9489ad75b24e27254d3cb01c95120fd727f",
+    "provenance_note": "Regenerated with the current serving export after PR #5: main example seed 42 with 8 candidates; contact sheet seeds 0-5 with 4 candidates. All four versioned example files were replaced and visually inspected.",
+    "contact_sheet_candidates": 4,
+    "contact_sheet_seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "contact_sheet_texts": [
+      "Hallo Welt",
+      "Guten Morgen",
+      "ABCDEFGHIJKLM",
+      "abcdefghijkl",
+      "123456789",
+      "Schrift"
+    ]
   },
   "previous_serving": {
     "tag": "arena_uji_v1_ft5_noaug_lr1e5_seed1",
