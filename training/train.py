@@ -69,6 +69,7 @@ def evaluate_nll(model, pool: Pool, groups, device, per_batch=4):
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--tag", required=True)
+    ap.add_argument("--resume", default=None, help="Initialize weights from a PyTorch checkpoint; optimizer starts fresh.")
     ap.add_argument("--hidden", type=int, default=256)
     ap.add_argument("--layers", type=int, default=1)
     ap.add_argument("--style-dim", type=int, default=64)
@@ -111,6 +112,10 @@ def main(argv=None):
                       enc_hidden=args.enc_hidden, abs_pos=not args.no_abs_pos,
                       stroke_count=not args.no_stroke_count, input_dropout=not args.output_dropout_only)
     model = HandwritingModel(cfg).to(device)
+    if args.resume:
+        checkpoint = torch.load(args.resume, map_location="cpu")
+        model.load_state_dict(checkpoint["state"])
+        print(f"[{args.tag}] resumed weights from {args.resume}", flush=True)
     n_params = sum(p.numel() for p in model.parameters())
     opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=args.weight_decay)
     sched = None if args.no_sched else torch.optim.lr_scheduler.ReduceLROnPlateau(opt, factor=0.5, patience=4)
@@ -120,6 +125,14 @@ def main(argv=None):
     history, best, best_epoch, bad = [], float("inf"), -1, 0
     t0 = time.time()
     time_to_best = 0.0
+    initial_val = None
+    if args.resume:
+        # Keep the source checkpoint as the initial best so a fine-tuning run
+        # cannot replace it with a merely better epoch of a worse model.
+        initial_val = evaluate_nll(model, pools["val"], val_refs, device)[0]
+        best, best_epoch = initial_val, 0
+        torch.save({"cfg": cfg.to_dict(), "state": model.state_dict()}, out / "best.pt")
+        print(f"[{args.tag}] resume val {initial_val:.4f} (epoch 0)", flush=True)
     train_pool = pools["train"]
     for epoch in range(1, args.max_epochs + 1):
         model.train()
@@ -178,6 +191,9 @@ def main(argv=None):
         "val_nll": val_final[0], "test_nll": test_final[0], "test_offset_nll": test_final[1],
         "test_pen_nll": test_final[2], "final_train_nll": history[-1]["train_nll"],
     }
+    if initial_val is not None:
+        summary["resumed_from"] = args.resume
+        summary["resume_val_nll"] = initial_val
     (out / "summary.json").write_text(json.dumps(summary, indent=1))
     print(json.dumps(summary, indent=1))
 
