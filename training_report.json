@@ -1,18 +1,20 @@
 {
-  "tag": "arena_uji_v1_ft5_noaug_lr1e5_seed1",
+  "tag": "arena_balanced_nodrop_cont/component_decoder_serving_style",
   "args": {
-    "tag": "arena_uji_v1_ft5_noaug_lr1e5_seed1",
-    "resume": "runs/arena_uji_v1_ft3_noaug_lr1e5/best.pt",
+    "tag": "arena_balanced_nodrop_cont",
+    "additional_data": true,
+    "eval_uji_only": true,
+    "resume": "runs/arena_balanced_nodrop/best.pt",
     "hidden": 256,
     "layers": 1,
     "style_dim": 64,
     "mix": 20,
     "dropout": 0.2,
-    "lr": 1e-05,
-    "groups": 8,
+    "lr": 5e-06,
+    "groups": 16,
     "group_size": 8,
-    "max_epochs": 120,
-    "patience": 20,
+    "max_epochs": 24,
+    "patience": 6,
     "no_sched": false,
     "no_es": false,
     "no_aug": true,
@@ -25,36 +27,37 @@
     "no_abs_pos": false,
     "no_stroke_count": false,
     "output_dropout_only": false,
-    "seed": 1,
+    "seed": 47,
     "device": "cpu",
-    "threads": 2
+    "threads": 4
   },
   "params": 647483,
-  "epochs_run": 31,
-  "best_epoch": 11,
-  "best_val_nll": -2.7123043274119785,
-  "train_seconds": 565.9099094867706,
-  "seconds_to_best": 201.7531771659851,
-  "used_checkpoint": "best.pt",
-  "val_nll": -2.7123043274119785,
-  "test_nll": -2.865783702003281,
-  "test_offset_nll": -3.0078738381066548,
-  "test_pen_nll": 0.1420901361033742,
-  "final_train_nll": -2.6488215826139547,
-  "resumed_from": "runs/arena_uji_v1_ft3_noaug_lr1e5/best.pt",
-  "resume_val_nll": -2.7095399964954585,
-  "dataset": "UJI Pen Characters v2",
-  "dataset_samples_total": 9360,
+  "epochs_run": 40,
+  "best_epoch": 24,
+  "best_val_nll": -3.2776244459470876,
+  "train_seconds": 3011.105363368988,
+  "seconds_to_best": 3011.0904834270477,
+  "used_checkpoint": "component_mixes/candidate_decoder_serving_style.pt",
+  "val_nll": -3.2776244459470876,
+  "test_nll": -3.5211869381678773,
+  "test_offset_nll": -3.6598395558698193,
+  "test_pen_nll": 0.1386526177019422,
+  "final_train_nll": -3.5769425093256806,
+  "resumed_from": "runs/arena_balanced_nodrop/best.pt",
+  "resume_val_nll": -3.1918192487214365,
+  "dataset": "UJI Pen Characters v2 + Pendigits (additional training; UJI-only evaluation and glyph library)",
+  "dataset_samples_total": 20331,
   "dataset_split": {
-    "train_samples": 5304,
-    "validation_samples": 936,
-    "test_samples": 3120,
-    "train_writers": 34,
-    "validation_writers": 6,
-    "test_writers": 20
+    "train_samples": 14277,
+    "validation_samples": 1934,
+    "test_samples": 4120,
+    "train_writers": 70,
+    "validation_writers": 10,
+    "test_writers": 24,
+    "note": "Combined UJI + Pendigits source pools before the additional UJI training duplication; evaluation uses evaluation_dataset below."
   },
   "reranker_validation_writer_accuracy": 0.56517094373703,
-  "dataset_license": "CC BY 4.0 (UCI DOI 10.24432/C5FG8S)",
+  "dataset_license": "CC BY 4.0 (UJI DOI 10.24432/C5FG8S; Pendigits UCI dataset 81)",
   "trained_in_this_workspace": true,
   "baseline": {
     "tag": "arena_uji_v1",
@@ -529,7 +532,7 @@
   ],
   "export": {
     "name": "wewrite",
-    "checkpoint": "runs/arena_uji_v1_ft5_noaug_lr1e5_seed1/best.pt",
+    "checkpoint": "runs/component_mixes/candidate_decoder_serving_style.pt",
     "numpy_file": "fontgen/model/wewrite.npz",
     "config_file": "fontgen/model/wewrite.json",
     "default_style_file": "fontgen/model/default_style.json",
@@ -560,21 +563,37 @@
       "npz_sha256": "f7d40eda1a81b7471d3b1e8ab52238525c821a5b485086ee565864db092eddff",
       "metadata_sha256": "4ebda203b0eab2445250d1f85bc793921476126da7372bf13ffccac15be8cdac",
       "validation_or_test_glyphs_included": false
-    }
+    },
+    "component_mix": {
+      "decoder": "runs/arena_balanced_nodrop_cont/best.pt",
+      "style_encoder": "runs/current_serving/best.pt (previous ft5)",
+      "glyph_library": "unchanged ft5 train-only library",
+      "reranker": "unchanged",
+      "selected_checkpoint": "runs/component_mixes/candidate_decoder_serving_style.pt"
+    },
+    "numpy_sha256": "94ed1f5ffae3b5db59e66390146c8e65e09f6ec0883c95294fc802321f5bcc3f"
   },
   "export_verification": {
     "config_matches_checkpoint": true,
     "weight_max_abs_diff": 0.0,
-    "default_style_reproducible": true,
-    "heldout_nll_recomputed": true,
-    "example_determinism": true,
+    "exported_arrays_match_selected_checkpoint": true,
+    "style_encoder_matches_previous_ft5": true,
+    "heldout_nll_recomputed_from_exported_npz": true,
+    "nll_report": "runs/exported_nll_validation.json",
+    "hybrid_metrics_recomputed_from_exported_npz": true,
+    "hybrid_report": "runs/post_export_hybrid.json",
+    "hybrid_validation_sheet": "runs/post_export_hybrid.png",
     "numpy_generation_smoke_test": "passed",
-    "lstm_export_matches_reconstructed_ft5": true,
-    "glyph_library_source_reconstruction": "5304/5304 training glyphs exact",
+    "example_old_new_weights_current_code_identical": true,
+    "glyph_library_unchanged_from_previous_export": true,
     "glyph_library_train_only": true,
-    "hybrid_reexport_array_exact": true,
-    "hybrid_example_determinism": true,
-    "default_style_norm": 0.6576069593429565
+    "default_style_unchanged_from_previous_export": true,
+    "previous_export_checks_inherited": {
+      "default_style_reproducible": true,
+      "glyph_library_source_reconstruction": "5304/5304 training glyphs exact",
+      "hybrid_reexport_array_exact": true,
+      "hybrid_example_determinism": true
+    }
   },
   "regression_tests": {
     "model_and_handwriting": "5 tests passed",
@@ -584,10 +603,10 @@
     "pendigits_split_safety": "3 tests passed",
     "total": "28 tests passed (full unittest discovery)"
   },
-  "evaluation_note": "LSTM checkpoint selection used validation NLL and visual review; ft6 and the later Pendigits ft2 experiment were not exported. Hybrid quality selection and evaluation used validation writers only; test NLL is reported as final held-out evaluation, not used for tuning.",
+  "evaluation_note": "The current export uses the candidate decoder with the previous ft5 style encoder. It was selected using UJI validation NLL, validation-writer hybrid metrics and visual review. The full candidate and rejected long runs are documented separately; test NLL is reported as final held-out evaluation, not used for tuning.",
   "hybrid_inference": {
     "name": "uji-train-glyph-library-v1",
-    "serving_lstm_checkpoint": "arena_uji_v1_ft5_noaug_lr1e5_seed1 (unchanged)",
+    "serving_lstm_checkpoint": "arena_balanced_nodrop_cont decoder + previous ft5 style encoder (component mix)",
     "library": {
       "format": "uji-train-glyph-library-v1",
       "numpy_file": "fontgen/model/glyph_library.npz",
@@ -613,21 +632,18 @@
     },
     "validation": {
       "model_best_of_8": {
-        "reranker_top1": 0.7307692307692307,
-        "reranker_requested_logp": -0.8807087540626526,
-        "chamfer_mm": 0.8303894574077767,
-        "n_glyphs": 312,
-        "independent_cnn_top1": 0.8525641025641025,
-        "independent_cnn_requested_logp": -0.4380931258201599
+        "reranker_top1": 0.7852564102564102,
+        "reranker_requested_logp": -0.8216322064399719,
+        "chamfer_mm": 0.8321556505705713,
+        "n_glyphs": 312
       },
       "hybrid_best_of_4": {
         "reranker_top1": 0.8717948717948718,
         "reranker_requested_logp": -0.6075167655944824,
         "chamfer_mm": 0.8416374062227189,
-        "n_glyphs": 312,
-        "independent_cnn_top1": 0.9487179487179487,
-        "independent_cnn_requested_logp": -0.22338666021823883
-      }
+        "n_glyphs": 312
+      },
+      "cnn_note": "Independent CNN values in this section are from the previous ft5 comparison and were not recomputed for the component mixture."
     },
     "validation_protocol": "Session 1 references are used for style/calibration; session 2 is evaluation only. No test writers are used.",
     "independent_cnn": {
@@ -639,12 +655,12 @@
       "epochs": 30
     },
     "visual_review": {
-      "validation_sheet": "runs/hybrid_validation_sheet.png",
-      "finished_examples": [
-        "examples/uji_handwriting.png",
-        "examples/quality_contact.png"
+      "validation_sheet": "runs/post_export_hybrid.png",
+      "document_comparisons": [
+        "runs/mixed_lstm_only_comparison.png",
+        "runs/mixed_hybrid_comparison.png"
       ],
-      "result": "inspected; substantially more readable and natural than the rejected LSTM-only examples"
+      "result": "Inspected exported-model validation sheet and seed-7 LSTM/hybrid comparisons; readable output with some expected glyph imperfections. No test-writer tuning."
     },
     "selection_note": "Hybrid selection used validation writers only. Test writers were not used for tuning or checkpoint selection."
   },
@@ -661,6 +677,163 @@
     "strokes_sha256": "6c850db85640a8be544bc5555a18f198c80c68f7425384dd13504f5357a0560f",
     "png_sha256": "a99314d6ff9738a444ebfa7bccff407740607365dc0a1d65918150e53e787103",
     "svg_sha256": "0d18d7c0bfb3c2c43da699dccc99fc693bd91e5663aa6764aeedc552b9ac5589",
-    "contact_sheet_sha256": "8e9c78b0ec2d260232d83c8e31d49b2bd757b63beb9cc492bc9048403f1baaee"
+    "contact_sheet_sha256": "8e9c78b0ec2d260232d83c8e31d49b2bd757b63beb9cc492bc9048403f1baaee",
+    "provenance_note": "Versioned example files are retained from the previous ft5 export. Current-code smoke-test outputs are in runs/post_long_example/; old and new weights produced identical strokes with the current code and seed 42."
+  },
+  "previous_serving": {
+    "tag": "arena_uji_v1_ft5_noaug_lr1e5_seed1",
+    "args": {
+      "tag": "arena_uji_v1_ft5_noaug_lr1e5_seed1",
+      "resume": "runs/arena_uji_v1_ft3_noaug_lr1e5/best.pt",
+      "hidden": 256,
+      "layers": 1,
+      "style_dim": 64,
+      "mix": 20,
+      "dropout": 0.2,
+      "lr": 1e-05,
+      "groups": 8,
+      "group_size": 8,
+      "max_epochs": 120,
+      "patience": 20,
+      "no_sched": false,
+      "no_es": false,
+      "no_aug": true,
+      "no_style": false,
+      "kmax": 10,
+      "weight_decay": 0.0,
+      "style_noise": 0.0,
+      "affine_strength": 1.0,
+      "enc_hidden": 128,
+      "no_abs_pos": false,
+      "no_stroke_count": false,
+      "output_dropout_only": false,
+      "seed": 1,
+      "device": "cpu",
+      "threads": 2
+    },
+    "checkpoint": "runs/pre_long_serving/wewrite.npz",
+    "val_nll": -2.7123043274119785,
+    "test_nll": -2.865783702003281,
+    "note": "Previous ft5 serving checkpoint; pre-export weights are backed up in runs/pre_long_serving/.",
+    "reconstructed_checkpoint": "runs/current_serving/best.pt"
+  },
+  "best_epoch_total": 40,
+  "full_candidate_val_nll": -3.2803872272075356,
+  "full_candidate_test_nll": -3.5191260912348383,
+  "evaluation_dataset": {
+    "name": "UJI Pen Characters v2",
+    "samples_total": 9360,
+    "split": {
+      "train_samples": 5304,
+      "validation_samples": 936,
+      "test_samples": 3120,
+      "train_writers": 34,
+      "validation_writers": 6,
+      "test_writers": 20
+    }
+  },
+  "long_training_epochs_total": 40,
+  "protocol": {
+    "successful_runs": [
+      {
+        "tag": "arena_balanced_nodrop",
+        "epochs": 16,
+        "best_epoch": 16,
+        "val_nll": -3.1918192487214365,
+        "test_nll": -3.4234922352838812,
+        "args": {
+          "resume": "runs/current_serving/best.pt",
+          "lr": 5e-06,
+          "seed": 43,
+          "epochs": 16,
+          "best_epoch": 16,
+          "no_aug": true,
+          "training_dropout_disabled": true
+        }
+      },
+      {
+        "tag": "arena_balanced_nodrop_cont",
+        "epochs": 24,
+        "best_epoch": 24,
+        "val_nll": -3.2803872272075356,
+        "test_nll": -3.5191260912348383,
+        "args": {
+          "resume": "runs/arena_balanced_nodrop/best.pt",
+          "lr": 5e-06,
+          "seed": 47,
+          "epochs": 24,
+          "best_epoch": 24,
+          "no_aug": true,
+          "training_dropout_disabled": true
+        }
+      }
+    ],
+    "source_balancing": "Two thirds of UJI training samples were duplicated with a separate source label, approximately balancing UJI and Pendigits. Evaluation used the original UJI pools only.",
+    "training_dropout": "Disabled only during the experimental fine-tuning forward passes; inference remains eval-mode NumPy inference.",
+    "component_mix": {
+      "decoder": "runs/arena_balanced_nodrop_cont/best.pt",
+      "style_encoder": "runs/current_serving/best.pt (previous ft5)",
+      "glyph_library": "unchanged ft5 train-only library",
+      "reranker": "unchanged",
+      "selected_checkpoint": "runs/component_mixes/candidate_decoder_serving_style.pt"
+    },
+    "selection": "UJI validation NLL plus validation-writer hybrid metrics and visual review; test NLL reported separately.",
+    "training_pool_after_source_balancing": {
+      "train_samples": 17813,
+      "note": "Only the training pool was duplicated; validation/test were not augmented."
+    }
+  },
+  "long_training_rejected_runs": [
+    {
+      "tag": "arena_long_pd_aug",
+      "epochs_completed": 3,
+      "reason": "Pendigits with augmentation sharply worsened UJI validation NLL (-2.3474 at epoch 3); stopped."
+    },
+    {
+      "tag": "arena_long_uji_lr1e6",
+      "epochs_completed": 8,
+      "best_epoch": 0,
+      "reason": "No improvement over the source checkpoint; early stopping."
+    },
+    {
+      "tag": "arena_long_pd_noaug",
+      "epochs_completed": 8,
+      "best_epoch": 0,
+      "reason": "No improvement over the source checkpoint; early stopping."
+    },
+    {
+      "tag": "arena_balanced_pd",
+      "epochs_completed": 8,
+      "best_epoch": 0,
+      "reason": "Source balancing with dropout remained worse than the source checkpoint; early stopping."
+    }
+  ],
+  "dataset_provenance": {
+    "uji": {
+      "name": "UJI Pen Characters v2",
+      "doi": "10.24432/C5FG8S",
+      "license": "CC BY 4.0",
+      "samples": 9360,
+      "raw_file_in_git": false
+    },
+    "pendigits": {
+      "name": "Pendigits",
+      "citation": "Alpaydin and Alimoglu (1998)",
+      "uci_dataset": "https://archive.ics.uci.edu/dataset/81/pen+based+recognition+of+handwritten+digits",
+      "license": "CC BY 4.0 (original dataset and archive metadata)",
+      "processed_archive": "https://github.com/forbesjon2/penStroke",
+      "archive_revision": "0cb0e8ec10b21617e694ca61f3c53500b8f23d93",
+      "archive_note": "Third-party processed archive, not represented as an official UCI mirror.",
+      "archive_rows": 10992,
+      "archived_exclusions": 21,
+      "loaded_samples": 10971,
+      "count_reconciliation": "10992 - 21 = 10971",
+      "raw_processed_files_in_git": false
+    },
+    "writer_disjoint_audit": {
+      "report": "runs/dataset_audit.json",
+      "conflicts": 0,
+      "note": "No writer occurs in more than one split, including across UJI and Pendigits."
+    }
   }
 }
