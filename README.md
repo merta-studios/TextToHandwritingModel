@@ -4,7 +4,7 @@
 
 Hier ist jetzt ein **in diesem Workspace trainiertes neuronales Modell** für Online-Handschrift. Es lernt Bewegungsfolgen eines digitalen Stifts aus echten menschlichen Strokes und gibt geordnete Stroke-Daten sowie ein PNG-Prüfbild aus.
 
-Trainiert wurde ein stilkonditioniertes LSTM mit Mixture-Density-Ausgabe auf **9.360 isolierten Buchstaben-/Ziffern-/Zeichenbeispielen von 60 Schreibenden** aus **UJI Pen Characters v2**. Die Autorenaufteilung ist schreibenden-disjunkt: 5.304 Trainingsglyphen / 34 Schreibende, 936 Validierungsglyphen / 6 Schreibende und 3.120 Testglyphen / 20 Schreibende. Training: 34 Epochen, Early Stopping; bester Stand bei Epoche 22. Test-NLL: **−2,233**. Der separat trainierte Zeichen-Reranker erreicht **56,5 %** Validierungsgenauigkeit auf ungekannten Schreibenden. Reproduzierbare Details: [`training_report.json`](training_report.json). Ich habe danach noch einen zweiten 32-Epochen-Lauf mit stärkerer Writer-Affine-Augmentation, Style-Noise und Weight Decay trainiert. Er schnitt auf dem zurückgehaltenen Validierungs-/Testsplit schlechter ab (NLL −1,742/−1,867 statt −2,090/−2,233); daher bleibt v1 als Inferenzmodell aktiv. Mehr Epochen allein helfen bei diesem kleinen Datensatz nicht zuverlässig und überfitten schnell.
+Trainiert wurde ein stilkonditioniertes LSTM mit Mixture-Density-Ausgabe auf **9.360 isolierten Buchstaben-/Ziffern-/Zeichenbeispielen von 60 Schreibenden** aus **UJI Pen Characters v2**. Die Autorenaufteilung ist schreibenden-disjunkt: 5.304 Trainingsglyphen / 34 Schreibende, 936 Validierungsglyphen / 6 Schreibende und 3.120 Testglyphen / 20 Schreibende. Der ursprüngliche Lauf dauerte 34 Epochen mit Early Stopping (bestes Ergebnis bei Epoche 22; Validierungs-/Test-NLL −2,090/−2,233). Anschließend habe ich **209 weitere Fine-Tuning-Epochen in fünf Runden** mit kleineren Lernraten trainiert; die letzten vier Runden verwendeten keine affine Augmentation. Der aktuell exportierte Checkpoint stammt aus der fünften Runde (Epoche 11 von 31) und erreicht Validierungs-NLL **−2,712** und Test-NLL **−2,866**. Auf denselben sechs Validierungs-Schreibenden erreicht die Reranker-Top-1-Genauigkeit bei Best-of-8 **87,8 %** (v1: 82,1 %, vorheriger exportierter Stand: 87,5 %). Der separat trainierte Zeichen-Reranker erreicht weiterhin **56,5 %** Validierungsgenauigkeit auf ungekannten Schreibenden. Reproduzierbare Details und die früher verworfenen Experimente: [`training_report.json`](training_report.json). Das bloße verlängern des ursprünglichen Laufs überfitte schnell; die späteren Fine-Tuning-Runden mit reduzierter Lernrate und ohne affine Augmentation waren dagegen insgesamt nachweislich besser.
 
 Die UJI-Daten sind reale Tablet-Stifttrajektorien unter **CC BY 4.0**. Die ursprüngliche Datei liegt lokal unter `data/ujipenchars2.txt` (nicht in Git); Quellenangabe: Prat et al., UJI Pen Characters v2, UCI DOI [10.24432/C5FG8S](https://doi.org/10.24432/C5FG8S). Das Modell und der Bericht liegen in `fontgen/model/` und `training_report.json`.
 
@@ -16,7 +16,7 @@ python neural_handwriting.py "Hallo Welt! Guten Morgen." \
   --strokes output/strokes.json --image output/handwriting.png --seed 42
 ```
 
-Die Ausgabe enthält absolute, zeitlich geordnete Koordinaten, Stift-an/ab, geschätzten Druck sowie PNG und SVG. Mit `--style-json` kann ein JSON mit einem 64-dimensionalen Writer-Style-Vektor angegeben werden; ohne diese Option wird ein aus Trainingsglyphen berechneter Default-Style benutzt. `--candidates 8` erhöht die Auswahl plausibler Glyphen auf Kosten zusätzlicher Laufzeit. Umlaute werden in `ae/oe/ue/ss` umgeschrieben; unterstützt werden ASCII-Zeichen aus dem Trainingsalphabet.
+Die Ausgabe enthält absolute, zeitlich geordnete Koordinaten, Stift-an/ab, geschätzten Druck sowie PNG und SVG. Mit `--style-json` kann ein JSON mit einem 64-dimensionalen Writer-Style-Vektor angegeben werden; ohne diese Option wird der mit dem exportierten Encoder aus den zehn Referenzglyphen `a`–`j` von `UJI_W12` berechnete Default-Style benutzt. `--candidates 8` erhöht die Auswahl plausibler Glyphen auf Kosten zusätzlicher Laufzeit. Umlaute werden in `ae/oe/ue/ss` umgeschrieben; unterstützt werden ASCII-Zeichen aus dem Trainingsalphabet.
 
 Das Beispiel unter `examples/uji_handwriting.png` wurde mit genau diesem trainierten Modell erzeugt.
 
@@ -50,6 +50,13 @@ PYTHONPATH=. python -c 'from training.data import load; print(len(load(rebuild=T
 PYTHONPATH=. python training/train.py --tag my_run --max-epochs 60 --patience 12 --device cpu --threads 3
 PYTHONPATH=. python training/train_reranker.py
 PYTHONPATH=. python training/export.py --tag my_run --name wewrite --ckpt best.pt
+```
+
+Ein vorhandener PyTorch-Checkpoint kann mit `--resume` weiter trainiert werden. Dabei werden nur die Gewichte übernommen und der Optimierer mit der angegebenen Lernrate neu gestartet. Die Validierung des Ausgangscheckpoints bleibt als Referenz für Early Stopping bestehen:
+
+```bash
+PYTHONPATH=. python training/train.py --tag my_finetune --resume runs/my_run/best.pt \
+  --lr 0.0002 --max-epochs 120 --patience 20 --device cpu --threads 3
 ```
 
 Die Referenz-Trainingsschleife und Modellimplementierung sind aus dem MIT-lizenzierten WeWrite-Projekt angepasst; Lizenzkopie: [`THIRD_PARTY_LICENSES/WeWrite-MIT.txt`](THIRD_PARTY_LICENSES/WeWrite-MIT.txt). Die Trainingsdaten bleiben separat unter ihrer CC-BY-Lizenz.
