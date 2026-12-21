@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate human-like monoline pen trajectories with the locally trained UJI model."""
+"""Generate human-like monoline pen trajectories with hybrid UJI inference."""
 from __future__ import annotations
 import argparse, json, math, random
 from pathlib import Path
@@ -17,7 +17,7 @@ def expand_text(text):
             .replace('Ö','Oe').replace('Ü','Ue').replace('ß','ss').replace('ẞ','SS'))
 
 def make_document(text, seed=42, temperature=.15, candidates=4, line_width=185, style_path=None,
-                  style_vector=None, style_samples=None):
+                  style_vector=None, style_samples=None, hybrid=True):
     rng=random.Random(seed)
     model=load_model('wewrite')
     style_path=Path(style_path or ROOT/'fontgen/model/default_style.json')
@@ -40,16 +40,23 @@ def make_document(text, seed=42, temperature=.15, candidates=4, line_width=185, 
     else:
         style=np.asarray(style_doc['style'],dtype=np.float32)
     normalized=expand_text(text)
-    chars=[c for c in normalized if c in CHAR_INDEX]
-    glyphs=sample(style,chars,temperature=temperature,seed=seed,candidates=candidates,model=model) if chars else []
-    if style_samples and chars:
+    target_chars=[c for c in normalized if c in CHAR_INDEX]
+    # Include reference-only characters in the sampling batch so calibration
+    # still works when the output text does not contain any supplied character.
+    sample_chars=list(target_chars)
+    if style_samples:
+        sample_chars += [c for c in user_chars if c not in target_chars]
+    sampled=sample(style,sample_chars,temperature=temperature,seed=seed,candidates=candidates,model=model,hybrid=hybrid) if sample_chars else []
+    glyphs=sampled[:len(target_chars)]
+    if style_samples and sample_chars:
         # Transfer measured size, slant and placement from characters the user supplied.
         by_char={}
-        for c,g in zip(chars,glyphs): by_char.setdefault(c,g)
+        for c,g in zip(sample_chars,sampled): by_char.setdefault(c,g)
         common=[c for c in user_chars if c in by_char]
         if common:
             params=calibrate.fit([user_glyphs[user_chars.index(c)] for c in common], [by_char[c] for c in common])
-            glyphs=[[calibrate.apply_one(np.asarray(path),params) for path in g] for g in glyphs]
+            if params is not None:
+                glyphs=[[calibrate.apply_one(np.asarray(path),params) for path in g] for g in glyphs]
     stats=json.loads((ROOT/'fontgen/model/char_stats.json').read_text(encoding='utf8'))
     lookup=iter(glyphs); strokes=[]; cursor=9.; line_y=0.; widest=0.; line_count=1
     # Strip each generated glyph's margin-based cell placement and re-layout on a common baseline.
@@ -113,6 +120,7 @@ def main():
     ap.add_argument('--style-image',default=None,help='Image of one handwritten line; requires --style-text transcript.')
     ap.add_argument('--style-text',default=None,help='Exact left-to-right text on --style-image (image segmentation uses these labels).')
     ap.add_argument('--width',type=int,default=1200,help='PNG preview width in pixels')
+    ap.add_argument('--no-hybrid',action='store_true',help='Use LSTM-only sampling for comparison; default uses the train-only real-glyph library.')
     a=ap.parse_args()
     if a.style_image and not a.style_text: ap.error('--style-image requires --style-text for character alignment')
     if a.style_image and (a.style_json or a.style_samples): ap.error('choose one style input')
@@ -132,9 +140,10 @@ def main():
         else: style_vector=profile.get('style')
     data=make_document(a.text,seed=a.seed,temperature=a.temperature,candidates=a.candidates,
                        line_width=a.line_width,style_path=None if style_vector is not None or style_samples else a.style_json,
-                       style_vector=style_vector,style_samples=style_samples)
+                       style_vector=style_vector,style_samples=style_samples,hybrid=not a.no_hybrid)
     for out in (a.strokes,a.image): Path(out).parent.mkdir(parents=True,exist_ok=True)
     Path(a.strokes).write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding='utf8')
     svg=svg_content(data,stroke_width=2.2); render_png(svg,a.image,a.width); Path(a.image).with_suffix('.svg').write_text(svg,encoding='utf8')
-    print(f"Trained UJI model: {a.image}; {a.strokes}; {len(data['strokes'])} pen samples, seed={a.seed}")
+    mode='LSTM-only' if a.no_hybrid else 'UJI hybrid'
+    print(f"{mode} handwriting: {a.image}; {a.strokes}; {len(data['strokes'])} pen samples, seed={a.seed}")
 if __name__=='__main__': main()

@@ -100,7 +100,7 @@
     "selected_for_inference": false,
     "selection_reason": "initial baseline; superseded by a later run with lower validation NLL"
   },
-  "fine_tuning_epochs_total": 209,
+  "fine_tuning_epochs_total": 233,
   "fine_tuning_runs": [
     {
       "tag": "arena_uji_v1_ft_lr2e4",
@@ -341,6 +341,54 @@
       "resume_val_nll": -2.7095399964954585,
       "selected_for_inference": true,
       "selection_reason": "lowest validation NLL among the evaluated runs; selected for inference"
+    },
+    {
+      "tag": "arena_uji_v1_ft6_noaug_lr1e5_seed2",
+      "args": {
+        "tag": "arena_uji_v1_ft6_noaug_lr1e5_seed2",
+        "resume": "runs/current_serving/best.pt",
+        "hidden": 256,
+        "layers": 1,
+        "style_dim": 64,
+        "mix": 20,
+        "dropout": 0.2,
+        "lr": 1e-05,
+        "groups": 8,
+        "group_size": 8,
+        "max_epochs": 120,
+        "patience": 20,
+        "no_sched": false,
+        "no_es": false,
+        "no_aug": true,
+        "no_style": false,
+        "kmax": 10,
+        "weight_decay": 0.0,
+        "style_noise": 0.0,
+        "affine_strength": 1.0,
+        "enc_hidden": 128,
+        "no_abs_pos": false,
+        "no_stroke_count": false,
+        "output_dropout_only": false,
+        "seed": 2,
+        "device": "cpu",
+        "threads": 2
+      },
+      "params": 647483,
+      "epochs_run": 24,
+      "best_epoch": 4,
+      "best_val_nll": -2.7226348576485457,
+      "train_seconds": 691.3954212665558,
+      "seconds_to_best": 75.72728157043457,
+      "used_checkpoint": "best.pt",
+      "val_nll": -2.7226348576485457,
+      "test_nll": -2.8759447682913626,
+      "test_offset_nll": -3.0180279178347837,
+      "test_pen_nll": 0.14208314954342108,
+      "final_train_nll": -2.650123588480971,
+      "resumed_from": "runs/current_serving/best.pt",
+      "resume_val_nll": -2.7123043274119785,
+      "selected_for_inference": false,
+      "selection_reason": "Validation NLL improved over ft5, but the visual comparison was not consistently better and test NLL was slightly worse; not exported. The serving LSTM remains ft5; quality improvement is provided by the separately validated hybrid inference path."
     }
   ],
   "validation_generation_comparisons": {
@@ -475,6 +523,18 @@
         "i",
         "j"
       ]
+    },
+    "glyph_library": {
+      "format": "uji-train-glyph-library-v1",
+      "numpy_file": "fontgen/model/glyph_library.npz",
+      "metadata_file": "fontgen/model/glyph_library.json",
+      "glyphs": 5304,
+      "writers": 34,
+      "split": "train",
+      "quality_model": "train-only-mlp-reranker",
+      "npz_sha256": "f7d40eda1a81b7471d3b1e8ab52238525c821a5b485086ee565864db092eddff",
+      "metadata_sha256": "4ebda203b0eab2445250d1f85bc793921476126da7372bf13ffccac15be8cdac",
+      "validation_or_test_glyphs_included": false
     }
   },
   "export_verification": {
@@ -483,11 +543,97 @@
     "default_style_reproducible": true,
     "heldout_nll_recomputed": true,
     "example_determinism": true,
-    "numpy_generation_smoke_test": "passed"
+    "numpy_generation_smoke_test": "passed",
+    "lstm_export_matches_reconstructed_ft5": true,
+    "glyph_library_source_reconstruction": "5304/5304 training glyphs exact",
+    "glyph_library_train_only": true,
+    "hybrid_reexport_array_exact": true,
+    "hybrid_example_determinism": true,
+    "default_style_norm": 0.6576069593429565
   },
   "regression_tests": {
     "model_and_handwriting": "4 tests passed",
-    "api": "5 tests passed"
+    "hybrid": "4 tests passed",
+    "api": "5 tests passed",
+    "total": "13 tests passed"
   },
-  "evaluation_note": "Checkpoint selection used validation NLL only; test NLL is reported as the final held-out evaluation. Round 4 did not improve validation and was not selected."
+  "evaluation_note": "LSTM checkpoint selection used validation NLL and visual review; ft6 was not exported. Hybrid quality selection and evaluation used validation writers only; test NLL is reported as final held-out evaluation, not used for tuning.",
+  "hybrid_inference": {
+    "name": "uji-train-glyph-library-v1",
+    "serving_lstm_checkpoint": "arena_uji_v1_ft5_noaug_lr1e5_seed1 (unchanged)",
+    "library": {
+      "format": "uji-train-glyph-library-v1",
+      "numpy_file": "fontgen/model/glyph_library.npz",
+      "metadata_file": "fontgen/model/glyph_library.json",
+      "glyphs": 5304,
+      "writers": 34,
+      "split": "train",
+      "quality_model": "train-only-mlp-reranker",
+      "npz_sha256": "f7d40eda1a81b7471d3b1e8ab52238525c821a5b485086ee565864db092eddff",
+      "metadata_sha256": "4ebda203b0eab2445250d1f85bc793921476126da7372bf13ffccac15be8cdac",
+      "validation_or_test_glyphs_included": false
+    },
+    "provenance": {
+      "source_dataset": "UJI Pen Characters v2",
+      "license": "CC BY 4.0",
+      "doi": "10.24432/C5FG8S",
+      "train_glyphs": 5304,
+      "train_writers": 34,
+      "validation_glyphs_excluded": 936,
+      "test_glyphs_excluded": 3120,
+      "user_samples_persisted": false,
+      "runtime": "NumPy/Pillow inference; no PyTorch or raw dataset required"
+    },
+    "validation": {
+      "model_best_of_8": {
+        "reranker_top1": 0.7307692307692307,
+        "reranker_requested_logp": -0.8807087540626526,
+        "chamfer_mm": 0.8303894574077767,
+        "n_glyphs": 312,
+        "independent_cnn_top1": 0.8525641025641025,
+        "independent_cnn_requested_logp": -0.4380931258201599
+      },
+      "hybrid_best_of_4": {
+        "reranker_top1": 0.8717948717948718,
+        "reranker_requested_logp": -0.6075167655944824,
+        "chamfer_mm": 0.8416374062227189,
+        "n_glyphs": 312,
+        "independent_cnn_top1": 0.9487179487179487,
+        "independent_cnn_requested_logp": -0.22338666021823883
+      }
+    },
+    "validation_protocol": "Session 1 references are used for style/calibration; session 2 is evaluation only. No test writers are used.",
+    "independent_cnn": {
+      "trained_on": "training writers only",
+      "training_glyphs": 4216,
+      "validation_glyphs": 744,
+      "validation_top1": 0.7674731182795699,
+      "validation_top5": 0.9717741935483871,
+      "epochs": 30
+    },
+    "visual_review": {
+      "validation_sheet": "runs/hybrid_validation_sheet.png",
+      "finished_examples": [
+        "examples/uji_handwriting.png",
+        "examples/quality_contact.png"
+      ],
+      "result": "inspected; substantially more readable and natural than the rejected LSTM-only examples"
+    },
+    "selection_note": "Hybrid selection used validation writers only. Test writers were not used for tuning or checkpoint selection."
+  },
+  "examples": {
+    "text": "Hallo Welt! Guten Morgen.",
+    "seed": 42,
+    "candidates": 8,
+    "inference": "UJI hybrid",
+    "strokes": "examples/uji_strokes.json",
+    "png": "examples/uji_handwriting.png",
+    "svg": "examples/uji_handwriting.svg",
+    "contact_sheet": "examples/quality_contact.png",
+    "pen_samples": 1291,
+    "strokes_sha256": "6c850db85640a8be544bc5555a18f198c80c68f7425384dd13504f5357a0560f",
+    "png_sha256": "a99314d6ff9738a444ebfa7bccff407740607365dc0a1d65918150e53e787103",
+    "svg_sha256": "0d18d7c0bfb3c2c43da699dccc99fc693bd91e5663aa6764aeedc552b9ac5589",
+    "contact_sheet_sha256": "8e9c78b0ec2d260232d83c8e31d49b2bd757b63beb9cc492bc9048403f1baaee"
+  }
 }

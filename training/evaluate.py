@@ -152,7 +152,7 @@ def main():
         for w in test_writers:
             z = styles[w] if styled else np.zeros(m.cfg["style_dim"], np.float32)
             chars = TARGETS + (PROMPT if calib else [])
-            g = dict(zip(chars, sample(z, chars, temp, seed, cands, model=m)))
+            g = dict(zip(chars, sample(z, chars, temp, seed, cands, model=m, hybrid=False)))
             if calib:
                 params = calibrate.fit([by[w][1][c] for c in PROMPT], [g[c] for c in PROMPT])
                 g = calibrate.apply(g, params)
@@ -223,7 +223,7 @@ def main():
 
     t0 = time.perf_counter()
     for z in zs[:5]:
-        sample(z, CHARSET, t, 0, n, model=model)
+        sample(z, CHARSET, t, 0, n, model=model, hybrid=False)
     gen_ms = (time.perf_counter() - t0) / 5 * 1000
     results["local_inference_ms"] = {"encode_10_samples": enc_ms, f"generate_78_glyphs_best_of_{n}": gen_ms}
 
@@ -233,7 +233,7 @@ def main():
     rows, labels = [], []
     show = list("AEGHQRWbefmqrz2378")
     for w in test_writers[:4]:
-        g = dict(zip(show + PROMPT, sample(styles[w], show + PROMPT, t, 0, n, model=model)))
+        g = dict(zip(show + PROMPT, sample(styles[w], show + PROMPT, t, 0, n, model=model, hybrid=False)))
         g = calibrate.apply(g, calibrate.fit([by[w][1][c] for c in PROMPT], [g[c] for c in PROMPT]))
         gen = {c: g[c] for c in show}
         rows += [[by[w][1][c] for c in PROMPT], [by[w][2][c] for c in show], [gen[c] for c in show],
