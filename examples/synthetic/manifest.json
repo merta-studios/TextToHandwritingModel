@@ -34,14 +34,14 @@
    ],
    "profile_format": "texttohandwriting-style-v1",
    "embedding_dimensions": 64,
-   "generated_pen_samples": 474,
+   "generated_pen_samples": 486,
    "provenance_and_limits": "Full-line POST /v1/style/image succeeded with the exact transcript.",
    "files_sha256": {
     "references/flowing_slant.png": "6c82bbb14d0270bf33bc93e0a05803da3c206f9b41a6dbe4317ad3f9952bdad7",
     "flowing_slant/profile.json": "363cf78c254aa2004b78742ed566002f829b06205c2188830788f8423172470c",
-    "flowing_slant/strokes.json": "3ede65ef54e6e9d79e0db21a5b61b6b6e2bc2d61c382affbc34d527c93e010ff",
-    "flowing_slant/handwriting.svg": "3f6806c12024abae44360e3642683dbcfd5838c67600873d7e0da10be1600372",
-    "flowing_slant/handwriting.png": "059c7d5e44899b05b68d9161a256e5de041feead759b57f08984020618b2439a"
+    "flowing_slant/strokes.json": "8a208a497d7dff29654b5394f62f367fccd9ff852bcca7e82a166ebd560943a2",
+    "flowing_slant/handwriting.svg": "8ff296190cca577e7f6ecdc86487199cf399d42324c80d3226cbd44ca49c7959",
+    "flowing_slant/handwriting.png": "5b92bcf5bd921b911878006f62a50fe761cae79f5f68ebd850e73e3b05d55168"
    },
    "source": "AI-generated synthetic image selected in this conversation; no personal data",
    "selected_option": 1
@@ -57,14 +57,14 @@
    ],
    "profile_format": "texttohandwriting-style-v1",
    "embedding_dimensions": 64,
-   "generated_pen_samples": 360,
+   "generated_pen_samples": 369,
    "provenance_and_limits": "Full-line vectorization rejects 11 connected components for 19 labels. Experimental profile uses manually reviewed D and t crops; neighbor fragments were removed. Only two reference glyphs; not a general segmentation solution.",
    "files_sha256": {
     "references/wide_angular.png": "c057b6e121dda87f253103d6ea1bfd88ee99f8258bb8fdbaf4755b0b7dd0d69b",
     "wide_angular/profile.json": "c75552fae836036691d664ca1117215156f363ee2eaeccdd005bf424a2b9c937",
-    "wide_angular/strokes.json": "1fc9bf0a4cf81aba3a5e59a215f592e253644aaa7752ac23252384b6adea9007",
-    "wide_angular/handwriting.svg": "c372f80e07590fc34aac1e425c675f3db049a5a6e8cbadd38943f24767d45240",
-    "wide_angular/handwriting.png": "b35667aafb5edcbd3dd93ae4b43cf83b8c532b857ccaf04d3aa4895551393c50"
+    "wide_angular/strokes.json": "e5484b40cee74167c5a4155eb0b8788baa362c4db125956ae8b19d9d083fb6fe",
+    "wide_angular/handwriting.svg": "b51d29d8e256d90b663ad5bfcea17057d58e5e539e363feb20bd2a158a2d1338",
+    "wide_angular/handwriting.png": "d0bc01044d6744377108246ab29e82ae5fedc2480f824b8b7c0457602c63b8c9"
    },
    "source": "AI-generated synthetic image selected in this conversation; no personal data",
    "selected_option": 2
@@ -90,14 +90,14 @@
    ],
    "profile_format": "texttohandwriting-style-v1",
    "embedding_dimensions": 64,
-   "generated_pen_samples": 341,
+   "generated_pen_samples": 349,
    "provenance_and_limits": "Full-line vectorization rejects 12 connected components for 15 labels. Experimental profile uses 15 manually reviewed image crops uploaded individually.",
    "files_sha256": {
     "references/bold_calligraphic.png": "cc66ef2baa2117e9dbfbe948d90965ef6107311b46482e20e4627955ceaa1914",
     "bold_calligraphic/profile.json": "daadfd6f0fa68d01abb0d3eaf789f9125c89685e5fcb2e53cd0a841ada9c2225",
-    "bold_calligraphic/strokes.json": "84e2fab58a1521def8db5046cafa30daf76a2fdb3de0932df82a784988a4090d",
-    "bold_calligraphic/handwriting.svg": "b5debf6217ada25787c103c7ad2c79f6d43c772dd6602c71fb9b092e0319abcf",
-    "bold_calligraphic/handwriting.png": "8ee5672a9365d4eea2b34451eab77b04e85503fd8c94340c51092614f99d22c4"
+    "bold_calligraphic/strokes.json": "d250fba334474eebcae3bbec667d6cd2efa3996d1c10225e19f6e60c6c8bc059",
+    "bold_calligraphic/handwriting.svg": "77aeceb75f2363f7cab559bef2266310324120d958285b3d6ab50944a3ef6474",
+    "bold_calligraphic/handwriting.png": "e9e5cbd80991d5d996d16be87aa9af8ef028e45b63badb5d78c87b53d0accf03"
    },
    "source": "AI-generated synthetic image selected in this conversation; no personal data",
    "selected_option": 1

@@ -24,18 +24,22 @@ def _moments(glyph):
 
 
 def fit(user_glyphs, generated_glyphs):
-    """Return (sx, sy, shear, tx, ty) mapping generated -> user, or None."""
+    """Return (sx, sy, shear, tx, ty) mapping generated -> user, or None.
+
+    Clips stay tight: a wild shear or scale from one odd reference glyph
+    distorts every letter, which reads worse than a slightly weaker transfer.
+    """
     pairs = [(u, g) for u, g in zip(user_glyphs, generated_glyphs) if u and g]
     if not pairs:
         return None
     mu = [_moments(u) for u, _ in pairs]
     mg = [_moments(g) for _, g in pairs]
-    sx = float(np.clip(np.median([a[1][0] / b[1][0] for a, b in zip(mu, mg)]), 0.7, 1.4))
-    sy = float(np.clip(np.median([a[1][1] / b[1][1] for a, b in zip(mu, mg)]), 0.7, 1.4))
-    shear = float(np.clip(np.median([a[2] - b[2] for a, b in zip(mu, mg)]), -0.5, 0.5))
+    sx = float(np.clip(np.median([a[1][0] / b[1][0] for a, b in zip(mu, mg)]), 0.8, 1.25))
+    sy = float(np.clip(np.median([a[1][1] / b[1][1] for a, b in zip(mu, mg)]), 0.8, 1.25))
+    shear = float(np.clip(np.median([a[2] - b[2] for a, b in zip(mu, mg)]), -0.22, 0.22))
     moved = [apply_one(np.asarray(b[0])[None], (sx, sy, shear, 0.0, 0.0))[0] for b in mg]
     t = np.median([a[0] - m for a, m in zip(mu, moved)], axis=0)
-    tx, ty = float(np.clip(t[0], -3, 3)), float(np.clip(t[1], -2, 2))
+    tx, ty = float(np.clip(t[0], -2.5, 2.5)), float(np.clip(t[1], -1.5, 1.5))
     return sx, sy, shear, tx, ty
 
 
