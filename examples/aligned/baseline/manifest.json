@@ -1,0 +1,1001 @@
+{
+ "format": "aligned-uji-comparisons-v1",
+ "scope": "Original UJI reference beside the model attempt for identical text, glyphs and writer style",
+ "split": "validation",
+ "validation_writers": [
+  "UJI_W05",
+  "UJI_W10",
+  "UPV_W23",
+  "UPV_W34",
+  "UPV_W47",
+  "UPV_W56"
+ ],
+ "test_writers_used": false,
+ "user_handwriting_used": false,
+ "new_serving_export": false,
+ "serving_model_unchanged": true,
+ "text": "Hallo Welt!",
+ "settings": {
+  "seed": 42,
+  "temperature": 0.15,
+  "candidates": 8,
+  "line_width_mm": 185.0,
+  "preview_width": 1200,
+  "stroke_width_mm": 0.44,
+  "layout": "shared session-2 reference advances and identical random stream for both panels",
+  "inference": "LSTM-only best-of-N; no glyph library or calibration",
+  "repeated_characters": "one reference and one generated glyph per unique character, reused for repeats"
+ },
+ "geometry_metric": {
+  "scope": "validation target glyphs only; session 2 is scored after generation",
+  "distance": "symmetric Chamfer in raw UJI box mm; no calibration; lower is better",
+  "test_writers_used": false
+ },
+ "style": {
+  "characters": [
+   "b",
+   "c",
+   "d",
+   "f",
+   "g",
+   "h",
+   "i",
+   "j",
+   "k",
+   "m"
+  ],
+  "reference_session": 1,
+  "target_session": 2,
+  "target_characters_excluded_from_style": [
+   "H",
+   "a",
+   "l",
+   "o",
+   "W",
+   "e",
+   "t",
+   "!"
+  ]
+ },
+ "dataset": {
+  "name": "UJI Pen Characters v2",
+  "license": "CC BY 4.0",
+  "doi": "10.24432/C5FG8S",
+  "source_revision": "df16388d36733f53c457390c5e25cffec29ce486",
+  "raw_file": "data/ujipenchars2.txt (ignored local data)",
+  "raw_file_sha256": "e2640f417cb2ede9e1bba215e061c91ed915ce990cf4eee78676d817b6167a13"
+ },
+ "model": {
+  "name": "wewrite",
+  "npz": "fontgen/model/wewrite.npz",
+  "npz_sha256": "94ed1f5ffae3b5db59e66390146c8e65e09f6ec0883c95294fc802321f5bcc3f",
+  "json": "fontgen/model/wewrite.json",
+  "json_sha256": "e574234e98714693b16690dc8ddd4223d1ffd1d0603433ddb7f41e6fb79762af",
+  "new_serving_export": false,
+  "serving_model_unchanged": true
+ },
+ "examples": [
+  {
+   "writer": "UJI_W05",
+   "split": "validation",
+   "text": "Hallo Welt!",
+   "target_characters": [
+    "H",
+    "a",
+    "l",
+    "o",
+    "W",
+    "e",
+    "t",
+    "!"
+   ],
+   "reference": {
+    "source": "UJI Pen Characters v2",
+    "session": 2,
+    "sample_ids": [
+     {
+      "writer": "UJI_W05",
+      "rep": 2,
+      "char": "H"
+     },
+     {
+      "writer": "UJI_W05",
+      "rep": 2,
+      "char": "a"
+     },
+     {
+      "writer": "UJI_W05",
+      "rep": 2,
+      "char": "l"
+     },
+     {
+      "writer": "UJI_W05",
+      "rep": 2,
+      "char": "o"
+     },
+     {
+      "writer": "UJI_W05",
+      "rep": 2,
+      "char": "W"
+     },
+     {
+      "writer": "UJI_W05",
+      "rep": 2,
+      "char": "e"
+     },
+     {
+      "writer": "UJI_W05",
+      "rep": 2,
+      "char": "t"
+     },
+     {
+      "writer": "UJI_W05",
+      "rep": 2,
+      "char": "!"
+     }
+    ]
+   },
+   "style": {
+    "source": "same writer, UJI session 1",
+    "characters": [
+     "b",
+     "c",
+     "d",
+     "f",
+     "g",
+     "h",
+     "i",
+     "j",
+     "k",
+     "m"
+    ],
+    "sample_ids": [
+     {
+      "writer": "UJI_W05",
+      "rep": 1,
+      "char": "b"
+     },
+     {
+      "writer": "UJI_W05",
+      "rep": 1,
+      "char": "c"
+     },
+     {
+      "writer": "UJI_W05",
+      "rep": 1,
+      "char": "d"
+     },
+     {
+      "writer": "UJI_W05",
+      "rep": 1,
+      "char": "f"
+     },
+     {
+      "writer": "UJI_W05",
+      "rep": 1,
+      "char": "g"
+     },
+     {
+      "writer": "UJI_W05",
+      "rep": 1,
+      "char": "h"
+     },
+     {
+      "writer": "UJI_W05",
+      "rep": 1,
+      "char": "i"
+     },
+     {
+      "writer": "UJI_W05",
+      "rep": 1,
+      "char": "j"
+     },
+     {
+      "writer": "UJI_W05",
+      "rep": 1,
+      "char": "k"
+     },
+     {
+      "writer": "UJI_W05",
+      "rep": 1,
+      "char": "m"
+     }
+    ],
+    "style_vector_sha256": "82dc19d0f2eb5976f1cc65d384034b5021698c37ca363c1febd5a47d71e96edb"
+   },
+   "model_attempt": "LSTM-only best-of-N; no train-only glyph library",
+   "target_geometry": {
+    "metric": "symmetric Chamfer in raw UJI box mm; no calibration; lower is better",
+    "chamfer_mm_mean": 1.3037937106837367,
+    "chamfer_mm_per_character": {
+     "H": 1.4439762580697555,
+     "a": 0.997995621233349,
+     "l": 0.8828078935213671,
+     "o": 0.7648155993372239,
+     "W": 1.2318349706582488,
+     "e": 2.481000825399881,
+     "t": 1.362171665585735,
+     "!": 1.2657468516643324
+    },
+    "degenerate_characters": []
+   },
+   "files": {
+    "UJI_W05_Hallo_Welt.png": "7282ae76f11c0cee00a1dd6716004ca089e75e10821938d7a19c7013e7affcbe"
+   },
+   "same_text": true,
+   "same_writer": true,
+   "same_layout_seed": 42,
+   "shared_layout_reference": "session-2 glyph widths for both panels"
+  },
+  {
+   "writer": "UJI_W10",
+   "split": "validation",
+   "text": "Hallo Welt!",
+   "target_characters": [
+    "H",
+    "a",
+    "l",
+    "o",
+    "W",
+    "e",
+    "t",
+    "!"
+   ],
+   "reference": {
+    "source": "UJI Pen Characters v2",
+    "session": 2,
+    "sample_ids": [
+     {
+      "writer": "UJI_W10",
+      "rep": 2,
+      "char": "H"
+     },
+     {
+      "writer": "UJI_W10",
+      "rep": 2,
+      "char": "a"
+     },
+     {
+      "writer": "UJI_W10",
+      "rep": 2,
+      "char": "l"
+     },
+     {
+      "writer": "UJI_W10",
+      "rep": 2,
+      "char": "o"
+     },
+     {
+      "writer": "UJI_W10",
+      "rep": 2,
+      "char": "W"
+     },
+     {
+      "writer": "UJI_W10",
+      "rep": 2,
+      "char": "e"
+     },
+     {
+      "writer": "UJI_W10",
+      "rep": 2,
+      "char": "t"
+     },
+     {
+      "writer": "UJI_W10",
+      "rep": 2,
+      "char": "!"
+     }
+    ]
+   },
+   "style": {
+    "source": "same writer, UJI session 1",
+    "characters": [
+     "b",
+     "c",
+     "d",
+     "f",
+     "g",
+     "h",
+     "i",
+     "j",
+     "k",
+     "m"
+    ],
+    "sample_ids": [
+     {
+      "writer": "UJI_W10",
+      "rep": 1,
+      "char": "b"
+     },
+     {
+      "writer": "UJI_W10",
+      "rep": 1,
+      "char": "c"
+     },
+     {
+      "writer": "UJI_W10",
+      "rep": 1,
+      "char": "d"
+     },
+     {
+      "writer": "UJI_W10",
+      "rep": 1,
+      "char": "f"
+     },
+     {
+      "writer": "UJI_W10",
+      "rep": 1,
+      "char": "g"
+     },
+     {
+      "writer": "UJI_W10",
+      "rep": 1,
+      "char": "h"
+     },
+     {
+      "writer": "UJI_W10",
+      "rep": 1,
+      "char": "i"
+     },
+     {
+      "writer": "UJI_W10",
+      "rep": 1,
+      "char": "j"
+     },
+     {
+      "writer": "UJI_W10",
+      "rep": 1,
+      "char": "k"
+     },
+     {
+      "writer": "UJI_W10",
+      "rep": 1,
+      "char": "m"
+     }
+    ],
+    "style_vector_sha256": "52d1b0813704a1bb6a92cfffec3e35405e9da19347ffca5fdc0941ff35f14892"
+   },
+   "model_attempt": "LSTM-only best-of-N; no train-only glyph library",
+   "target_geometry": {
+    "metric": "symmetric Chamfer in raw UJI box mm; no calibration; lower is better",
+    "chamfer_mm_mean": 1.0190316809616315,
+    "chamfer_mm_per_character": {
+     "H": 0.9735157978506591,
+     "a": 0.6116615954001339,
+     "l": 0.6921278953237251,
+     "o": 1.020642046770539,
+     "W": 1.1037665722225303,
+     "e": 0.33349440999978963,
+     "t": 1.3890787920311394,
+     "!": 2.0279663380945356
+    },
+    "degenerate_characters": []
+   },
+   "files": {
+    "UJI_W10_Hallo_Welt.png": "0d7c86a3c0f9c2f3c6955d5612463982419e70e4fca16f46c877c9caab581870"
+   },
+   "same_text": true,
+   "same_writer": true,
+   "same_layout_seed": 42,
+   "shared_layout_reference": "session-2 glyph widths for both panels"
+  },
+  {
+   "writer": "UPV_W23",
+   "split": "validation",
+   "text": "Hallo Welt!",
+   "target_characters": [
+    "H",
+    "a",
+    "l",
+    "o",
+    "W",
+    "e",
+    "t",
+    "!"
+   ],
+   "reference": {
+    "source": "UJI Pen Characters v2",
+    "session": 2,
+    "sample_ids": [
+     {
+      "writer": "UPV_W23",
+      "rep": 2,
+      "char": "H"
+     },
+     {
+      "writer": "UPV_W23",
+      "rep": 2,
+      "char": "a"
+     },
+     {
+      "writer": "UPV_W23",
+      "rep": 2,
+      "char": "l"
+     },
+     {
+      "writer": "UPV_W23",
+      "rep": 2,
+      "char": "o"
+     },
+     {
+      "writer": "UPV_W23",
+      "rep": 2,
+      "char": "W"
+     },
+     {
+      "writer": "UPV_W23",
+      "rep": 2,
+      "char": "e"
+     },
+     {
+      "writer": "UPV_W23",
+      "rep": 2,
+      "char": "t"
+     },
+     {
+      "writer": "UPV_W23",
+      "rep": 2,
+      "char": "!"
+     }
+    ]
+   },
+   "style": {
+    "source": "same writer, UJI session 1",
+    "characters": [
+     "b",
+     "c",
+     "d",
+     "f",
+     "g",
+     "h",
+     "i",
+     "j",
+     "k",
+     "m"
+    ],
+    "sample_ids": [
+     {
+      "writer": "UPV_W23",
+      "rep": 1,
+      "char": "b"
+     },
+     {
+      "writer": "UPV_W23",
+      "rep": 1,
+      "char": "c"
+     },
+     {
+      "writer": "UPV_W23",
+      "rep": 1,
+      "char": "d"
+     },
+     {
+      "writer": "UPV_W23",
+      "rep": 1,
+      "char": "f"
+     },
+     {
+      "writer": "UPV_W23",
+      "rep": 1,
+      "char": "g"
+     },
+     {
+      "writer": "UPV_W23",
+      "rep": 1,
+      "char": "h"
+     },
+     {
+      "writer": "UPV_W23",
+      "rep": 1,
+      "char": "i"
+     },
+     {
+      "writer": "UPV_W23",
+      "rep": 1,
+      "char": "j"
+     },
+     {
+      "writer": "UPV_W23",
+      "rep": 1,
+      "char": "k"
+     },
+     {
+      "writer": "UPV_W23",
+      "rep": 1,
+      "char": "m"
+     }
+    ],
+    "style_vector_sha256": "f79215c1a79855aac9517b4bf7669da5e24913ce510e7287014b01490191bbca"
+   },
+   "model_attempt": "LSTM-only best-of-N; no train-only glyph library",
+   "target_geometry": {
+    "metric": "symmetric Chamfer in raw UJI box mm; no calibration; lower is better",
+    "chamfer_mm_mean": 0.678215348700079,
+    "chamfer_mm_per_character": {
+     "H": 0.7817693584200833,
+     "a": 0.5829618877146707,
+     "l": 0.664277726076911,
+     "o": 0.3414966974767666,
+     "W": 0.6549797434780794,
+     "e": 0.6441536926846103,
+     "t": 0.6170472449774188,
+     "!": 1.1390364387720924
+    },
+    "degenerate_characters": []
+   },
+   "files": {
+    "UPV_W23_Hallo_Welt.png": "4bdd5d56d98e4007d74d2dd89c463ec559403dd4ab72afc24bc550ae592f6480"
+   },
+   "same_text": true,
+   "same_writer": true,
+   "same_layout_seed": 42,
+   "shared_layout_reference": "session-2 glyph widths for both panels"
+  },
+  {
+   "writer": "UPV_W34",
+   "split": "validation",
+   "text": "Hallo Welt!",
+   "target_characters": [
+    "H",
+    "a",
+    "l",
+    "o",
+    "W",
+    "e",
+    "t",
+    "!"
+   ],
+   "reference": {
+    "source": "UJI Pen Characters v2",
+    "session": 2,
+    "sample_ids": [
+     {
+      "writer": "UPV_W34",
+      "rep": 2,
+      "char": "H"
+     },
+     {
+      "writer": "UPV_W34",
+      "rep": 2,
+      "char": "a"
+     },
+     {
+      "writer": "UPV_W34",
+      "rep": 2,
+      "char": "l"
+     },
+     {
+      "writer": "UPV_W34",
+      "rep": 2,
+      "char": "o"
+     },
+     {
+      "writer": "UPV_W34",
+      "rep": 2,
+      "char": "W"
+     },
+     {
+      "writer": "UPV_W34",
+      "rep": 2,
+      "char": "e"
+     },
+     {
+      "writer": "UPV_W34",
+      "rep": 2,
+      "char": "t"
+     },
+     {
+      "writer": "UPV_W34",
+      "rep": 2,
+      "char": "!"
+     }
+    ]
+   },
+   "style": {
+    "source": "same writer, UJI session 1",
+    "characters": [
+     "b",
+     "c",
+     "d",
+     "f",
+     "g",
+     "h",
+     "i",
+     "j",
+     "k",
+     "m"
+    ],
+    "sample_ids": [
+     {
+      "writer": "UPV_W34",
+      "rep": 1,
+      "char": "b"
+     },
+     {
+      "writer": "UPV_W34",
+      "rep": 1,
+      "char": "c"
+     },
+     {
+      "writer": "UPV_W34",
+      "rep": 1,
+      "char": "d"
+     },
+     {
+      "writer": "UPV_W34",
+      "rep": 1,
+      "char": "f"
+     },
+     {
+      "writer": "UPV_W34",
+      "rep": 1,
+      "char": "g"
+     },
+     {
+      "writer": "UPV_W34",
+      "rep": 1,
+      "char": "h"
+     },
+     {
+      "writer": "UPV_W34",
+      "rep": 1,
+      "char": "i"
+     },
+     {
+      "writer": "UPV_W34",
+      "rep": 1,
+      "char": "j"
+     },
+     {
+      "writer": "UPV_W34",
+      "rep": 1,
+      "char": "k"
+     },
+     {
+      "writer": "UPV_W34",
+      "rep": 1,
+      "char": "m"
+     }
+    ],
+    "style_vector_sha256": "dd5575cc30fdd1872fd21f32823b2e12d07af66a15bdacb2a85c8160d5115da9"
+   },
+   "model_attempt": "LSTM-only best-of-N; no train-only glyph library",
+   "target_geometry": {
+    "metric": "symmetric Chamfer in raw UJI box mm; no calibration; lower is better",
+    "chamfer_mm_mean": 0.9888457862263789,
+    "chamfer_mm_per_character": {
+     "H": 1.416009902937236,
+     "a": 0.8039406669564855,
+     "l": 0.9004177711164456,
+     "o": 0.7514556484938666,
+     "W": 0.9029080948125947,
+     "e": 0.6153292491584097,
+     "t": 1.150165469951109,
+     "!": 1.3705394863848839
+    },
+    "degenerate_characters": []
+   },
+   "files": {
+    "UPV_W34_Hallo_Welt.png": "c5109a749855f33c5663f66f50a797f6fca943955907d3eb6f4e04a871d9f773"
+   },
+   "same_text": true,
+   "same_writer": true,
+   "same_layout_seed": 42,
+   "shared_layout_reference": "session-2 glyph widths for both panels"
+  },
+  {
+   "writer": "UPV_W47",
+   "split": "validation",
+   "text": "Hallo Welt!",
+   "target_characters": [
+    "H",
+    "a",
+    "l",
+    "o",
+    "W",
+    "e",
+    "t",
+    "!"
+   ],
+   "reference": {
+    "source": "UJI Pen Characters v2",
+    "session": 2,
+    "sample_ids": [
+     {
+      "writer": "UPV_W47",
+      "rep": 2,
+      "char": "H"
+     },
+     {
+      "writer": "UPV_W47",
+      "rep": 2,
+      "char": "a"
+     },
+     {
+      "writer": "UPV_W47",
+      "rep": 2,
+      "char": "l"
+     },
+     {
+      "writer": "UPV_W47",
+      "rep": 2,
+      "char": "o"
+     },
+     {
+      "writer": "UPV_W47",
+      "rep": 2,
+      "char": "W"
+     },
+     {
+      "writer": "UPV_W47",
+      "rep": 2,
+      "char": "e"
+     },
+     {
+      "writer": "UPV_W47",
+      "rep": 2,
+      "char": "t"
+     },
+     {
+      "writer": "UPV_W47",
+      "rep": 2,
+      "char": "!"
+     }
+    ]
+   },
+   "style": {
+    "source": "same writer, UJI session 1",
+    "characters": [
+     "b",
+     "c",
+     "d",
+     "f",
+     "g",
+     "h",
+     "i",
+     "j",
+     "k",
+     "m"
+    ],
+    "sample_ids": [
+     {
+      "writer": "UPV_W47",
+      "rep": 1,
+      "char": "b"
+     },
+     {
+      "writer": "UPV_W47",
+      "rep": 1,
+      "char": "c"
+     },
+     {
+      "writer": "UPV_W47",
+      "rep": 1,
+      "char": "d"
+     },
+     {
+      "writer": "UPV_W47",
+      "rep": 1,
+      "char": "f"
+     },
+     {
+      "writer": "UPV_W47",
+      "rep": 1,
+      "char": "g"
+     },
+     {
+      "writer": "UPV_W47",
+      "rep": 1,
+      "char": "h"
+     },
+     {
+      "writer": "UPV_W47",
+      "rep": 1,
+      "char": "i"
+     },
+     {
+      "writer": "UPV_W47",
+      "rep": 1,
+      "char": "j"
+     },
+     {
+      "writer": "UPV_W47",
+      "rep": 1,
+      "char": "k"
+     },
+     {
+      "writer": "UPV_W47",
+      "rep": 1,
+      "char": "m"
+     }
+    ],
+    "style_vector_sha256": "d26d24d6354b9280390db1070fed712cd756090ac7b31df768db3acb56ec7ab5"
+   },
+   "model_attempt": "LSTM-only best-of-N; no train-only glyph library",
+   "target_geometry": {
+    "metric": "symmetric Chamfer in raw UJI box mm; no calibration; lower is better",
+    "chamfer_mm_mean": 0.829021395038634,
+    "chamfer_mm_per_character": {
+     "H": 0.6670947928179479,
+     "a": 0.7362595416644452,
+     "l": 0.9420851923639146,
+     "o": 0.5593937224511845,
+     "W": 0.7412043599312483,
+     "e": 1.010856581025736,
+     "t": 1.0753670730818083,
+     "!": 0.8999098969727874
+    },
+    "degenerate_characters": []
+   },
+   "files": {
+    "UPV_W47_Hallo_Welt.png": "ac38edba46155ff5d2b7b9b2469453c63226fc160f69f501f47264b42a69e397"
+   },
+   "same_text": true,
+   "same_writer": true,
+   "same_layout_seed": 42,
+   "shared_layout_reference": "session-2 glyph widths for both panels"
+  },
+  {
+   "writer": "UPV_W56",
+   "split": "validation",
+   "text": "Hallo Welt!",
+   "target_characters": [
+    "H",
+    "a",
+    "l",
+    "o",
+    "W",
+    "e",
+    "t",
+    "!"
+   ],
+   "reference": {
+    "source": "UJI Pen Characters v2",
+    "session": 2,
+    "sample_ids": [
+     {
+      "writer": "UPV_W56",
+      "rep": 2,
+      "char": "H"
+     },
+     {
+      "writer": "UPV_W56",
+      "rep": 2,
+      "char": "a"
+     },
+     {
+      "writer": "UPV_W56",
+      "rep": 2,
+      "char": "l"
+     },
+     {
+      "writer": "UPV_W56",
+      "rep": 2,
+      "char": "o"
+     },
+     {
+      "writer": "UPV_W56",
+      "rep": 2,
+      "char": "W"
+     },
+     {
+      "writer": "UPV_W56",
+      "rep": 2,
+      "char": "e"
+     },
+     {
+      "writer": "UPV_W56",
+      "rep": 2,
+      "char": "t"
+     },
+     {
+      "writer": "UPV_W56",
+      "rep": 2,
+      "char": "!"
+     }
+    ]
+   },
+   "style": {
+    "source": "same writer, UJI session 1",
+    "characters": [
+     "b",
+     "c",
+     "d",
+     "f",
+     "g",
+     "h",
+     "i",
+     "j",
+     "k",
+     "m"
+    ],
+    "sample_ids": [
+     {
+      "writer": "UPV_W56",
+      "rep": 1,
+      "char": "b"
+     },
+     {
+      "writer": "UPV_W56",
+      "rep": 1,
+      "char": "c"
+     },
+     {
+      "writer": "UPV_W56",
+      "rep": 1,
+      "char": "d"
+     },
+     {
+      "writer": "UPV_W56",
+      "rep": 1,
+      "char": "f"
+     },
+     {
+      "writer": "UPV_W56",
+      "rep": 1,
+      "char": "g"
+     },
+     {
+      "writer": "UPV_W56",
+      "rep": 1,
+      "char": "h"
+     },
+     {
+      "writer": "UPV_W56",
+      "rep": 1,
+      "char": "i"
+     },
+     {
+      "writer": "UPV_W56",
+      "rep": 1,
+      "char": "j"
+     },
+     {
+      "writer": "UPV_W56",
+      "rep": 1,
+      "char": "k"
+     },
+     {
+      "writer": "UPV_W56",
+      "rep": 1,
+      "char": "m"
+     }
+    ],
+    "style_vector_sha256": "18f2f7d84b81026a0bb11d5f88efcc0d515e1e67cdf17d6619bc05407c3f6b1a"
+   },
+   "model_attempt": "LSTM-only best-of-N; no train-only glyph library",
+   "target_geometry": {
+    "metric": "symmetric Chamfer in raw UJI box mm; no calibration; lower is better",
+    "chamfer_mm_mean": 0.6540903689445616,
+    "chamfer_mm_per_character": {
+     "H": 0.836316248377833,
+     "a": 0.5388051991286429,
+     "l": 0.4960258371480786,
+     "o": 0.57141537745433,
+     "W": 0.5803492503968807,
+     "e": 0.507757701569354,
+     "t": 0.901887833221564,
+     "!": 0.80016550425981
+    },
+    "degenerate_characters": []
+   },
+   "files": {
+    "UPV_W56_Hallo_Welt.png": "1dde3d76cb1fec121e5c6637ef3416907daabc6b5ed6e61c426f60628bfabb3c"
+   },
+   "same_text": true,
+   "same_writer": true,
+   "same_layout_seed": 42,
+   "shared_layout_reference": "session-2 glyph widths for both panels"
+  }
+ ],
+ "contact_sheet": {
+  "file": "contact_sheet.png",
+  "sha256": "950584eba49b7ea1bfaa8a0c990a86ad152164d64f9668f0de480307b665092d"
+ },
+ "limitations": [
+  "UJI contains isolated glyphs, not naturally connected text lines; the shared layout is a visualisation aid.",
+  "UJI references provide geometry, not original pen timing; timing and stroke-order fidelity are not claimed.",
+  "These are validation-writer diagnostics, not test-set tuning and not proof of perfect style transfer.",
+  "No serving checkpoint, glyph library or pre-existing example was overwritten."
+ ]
+}

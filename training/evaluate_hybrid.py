@@ -3,12 +3,14 @@
 Only validation writers are used here.  Session 1 supplies style/calibration
 references; session 2 is used only after generation for shape evaluation.  The
 exported library itself contains training writers only.  Test writers are not
-used for evaluation or model selection.
+used for evaluation or model selection.  ``--checkpoint`` evaluates a training
+checkpoint directly in NumPy inference and never exports it to serving.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 
@@ -16,7 +18,7 @@ import numpy as np
 
 from fontgen import calibrate
 from fontgen.hybrid import load_library
-from fontgen.infer import load_model
+from fontgen.infer import Model, load_model
 from fontgen.rerank import load_reranker
 from fontgen.service import sample
 from fontgen.strokes import ALNUM
@@ -65,6 +67,7 @@ def calibrated(glyphs, chars, references, user_glyphs):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--model", default="wewrite")
+    ap.add_argument("--checkpoint", default=None, help="Optional training checkpoint; evaluate without exporting it")
     ap.add_argument("--char-cnn", default=None, help="Optional train-only independent CNN judge")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--hybrid-candidates", type=int, default=4)
@@ -83,7 +86,18 @@ def main(argv=None):
     prompt = list(PROMPT)
     targets = [c for c in ALNUM if c not in prompt]
     chars = targets + prompt
-    model = load_model(args.model)
+    if args.checkpoint:
+        import torch
+
+        checkpoint_path = Path(args.checkpoint)
+        checkpoint = torch.load(checkpoint_path, map_location="cpu", weights_only=False)
+        weights = {
+            key: value.detach().cpu().numpy().astype(np.float32)
+            for key, value in checkpoint["state"].items()
+        }
+        model = Model(weights, checkpoint["cfg"])
+    else:
+        model = load_model(args.model)
     library = load_library()
     if library is None:
         raise RuntimeError("export the training-only glyph library before evaluation")
@@ -138,6 +152,8 @@ def main(argv=None):
     reference_metrics = metrics(reference)
     output = {
         "split": "validation",
+        "model": args.model,
+        "checkpoint": args.checkpoint,
         "validation_writers": val_writers,
         "library_split": library.metadata["split"],
         "library_glyphs": library.glyph_count,
@@ -148,6 +164,10 @@ def main(argv=None):
         "real_session2_reference": reference_metrics,
         "selection_note": "Session 1 references are used for style/calibration; session 2 is evaluation only. No test writers are used.",
     }
+    if args.checkpoint:
+        output["checkpoint_sha256"] = hashlib.sha256(Path(args.checkpoint).read_bytes()).hexdigest()
+        output["new_serving_export"] = False
+        output["serving_model_unchanged"] = True
     if cnn is not None:
         output["independent_cnn_provenance"] = "trained on training writers only"
     output_path = Path(args.output)
