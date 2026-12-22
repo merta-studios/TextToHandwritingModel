@@ -131,7 +131,11 @@ def render_png(svg, path, width=None):
         import cairosvg
         cairosvg.svg2png(bytestring=svg.encode(),write_to=str(path),output_width=width)
         return
-    except ImportError: pass
+    except (ImportError, OSError):
+        # CairoSVG can be installed without the optional system libcairo
+        # library; in that case its import raises OSError rather than
+        # ImportError.  The dependency-free Pillow renderer remains usable.
+        pass
     try:
         from PIL import Image, ImageDraw
         # Minimal renderer: parse the generated stroke paths and draw sampled points.
@@ -142,10 +146,25 @@ def render_png(svg, path, width=None):
         target_w=width or int(root.attrib['width'])
         factor=target_w/view_w
         im=Image.new('RGB',(target_w,round(view_h*factor)),(255,254,250)); draw=ImageDraw.Draw(im)
+        # Match CairoSVG's stroke scaling instead of always using the
+        # procedural renderer's default 0.72.  The neural API emits 2.2.
+        # Resolve the nearest ancestor so multiple SVG groups can use
+        # different widths without one group's value leaking into another.
+        parents={child:parent for parent in root.iter() for child in parent}
         for p in root.iter('{http://www.w3.org/2000/svg}path'):
+            stroke_width=0.72
+            element=p
+            while True:
+                value=element.attrib.get('stroke-width')
+                if value is not None:
+                    try: stroke_width=float(value)
+                    except ValueError: pass
+                    break
+                if element not in parents: break
+                element=parents[element]
             nums=list(map(float,re.findall(r'-?\d+(?:\.\d+)?',p.attrib['d'])))
             points=[(nums[i]*factor,nums[i+1]*factor) for i in range(0,len(nums)-1,2)]
-            if len(points)>1: draw.line(points,fill=(32,37,43),width=max(1,round(.72*factor)),joint='curve')
+            if len(points)>1: draw.line(points,fill=(32,37,43),width=max(1,round(stroke_width*factor)),joint='curve')
         im.save(path); return
     except ImportError:
         raise RuntimeError('PNG-Erzeugung benötigt Pillow oder CairoSVG: pip install Pillow')

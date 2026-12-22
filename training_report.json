@@ -2015,5 +2015,302 @@
       "permanent_dataset_added": false,
       "examples_changed": false
     }
+  },
+  "current_pass": {
+    "branch": "arena/d740de20-texttohandwritingmodel",
+    "status": "completed_no_serving_export",
+    "serving_exported": false,
+    "serving_model_files_unchanged": true,
+    "serving_npz_sha256": "94ed1f5ffae3b5db59e66390146c8e65e09f6ec0883c95294fc802321f5bcc3f",
+    "checkpoint_reconstruction": {
+      "source": "tracked fontgen/model/wewrite.npz and wewrite.json; conversion only, no weight changes",
+      "ignored_checkpoint": "runs/current_serving/best.pt",
+      "validation_nll": -3.2776244459470876,
+      "test_nll_report_only": -3.5211869381678773
+    },
+    "dataset": {
+      "uji_samples": 9360,
+      "uji_split": {
+        "train": 5304,
+        "validation": 936,
+        "test": 3120
+      },
+      "pendigits_samples": 10971,
+      "combined_split": {
+        "train": 14277,
+        "validation": 1934,
+        "test": 4120
+      },
+      "writer_disjoint_audit": "No writer occurs in multiple splits; UJI-only validation/test evaluation retained."
+    },
+    "runs": [
+      {
+        "tag": "arena_ai_pass_uji_lr2e5",
+        "status": "stopped_early",
+        "epochs_completed": 2,
+        "last_history": {
+          "epoch": 2,
+          "train_nll": -2.4737257286712597,
+          "val_nll": -2.6813487431385488,
+          "val_off": -2.8305536872407746,
+          "val_pen": 0.1492049441022257,
+          "lr": 2e-05,
+          "time": 61.77573204040527
+        },
+        "reason": "Stopped after two epochs: UJI-only fine-tuning regressed validation from -3.277624 to -2.681349; not a candidate."
+      },
+      {
+        "tag": "arena_ai_pass_pd_lr5e7",
+        "status": "stopped_early",
+        "epochs_completed": 3,
+        "last_history": {
+          "epoch": 3,
+          "train_nll": -1.757191125384009,
+          "val_nll": -2.4363884660049653,
+          "val_off": -2.583668898146174,
+          "val_pen": 0.14728043214120887,
+          "lr": 5e-07,
+          "time": 207.40481066703796
+        },
+        "reason": "Stopped after three epochs: combined-source fine-tuning regressed validation to -2.436388; not a candidate."
+      },
+      {
+        "tag": "arena_ai_pass_pd_lr1e8_probe",
+        "status": "completed_early_stopping",
+        "summary": {
+          "tag": "arena_ai_pass_pd_lr1e8_probe",
+          "args": {
+            "tag": "arena_ai_pass_pd_lr1e8_probe",
+            "additional_data": true,
+            "eval_uji_only": true,
+            "resume": "runs/current_serving/best.pt",
+            "hidden": 256,
+            "layers": 1,
+            "style_dim": 64,
+            "mix": 20,
+            "dropout": 0.2,
+            "lr": 1e-08,
+            "groups": 8,
+            "group_size": 8,
+            "max_epochs": 8,
+            "patience": 4,
+            "no_sched": false,
+            "no_es": false,
+            "no_aug": true,
+            "no_style": false,
+            "kmax": 10,
+            "weight_decay": 0.0,
+            "style_noise": 0.0,
+            "affine_strength": 1.0,
+            "enc_hidden": 128,
+            "no_abs_pos": false,
+            "no_stroke_count": false,
+            "output_dropout_only": false,
+            "seed": 303,
+            "device": "cpu",
+            "threads": 4
+          },
+          "params": 647483,
+          "epochs_run": 7,
+          "data_counts": {
+            "train": 14277,
+            "val": 1934,
+            "test": 4120
+          },
+          "data_writers": {
+            "train": 70,
+            "val": 10,
+            "test": 24
+          },
+          "eval_uji_only": true,
+          "best_epoch": 3,
+          "best_val_nll": -3.278959523153745,
+          "train_seconds": 474.0972855091095,
+          "seconds_to_best": 204.82390975952148,
+          "used_checkpoint": "best.pt",
+          "val_nll": -3.278959523153745,
+          "test_nll": -3.5193518204541663,
+          "test_offset_nll": -3.6580013475632955,
+          "test_pen_nll": 0.13864952710912926,
+          "final_train_nll": -0.9789253166678147,
+          "resumed_from": "runs/current_serving/best.pt",
+          "resume_val_nll": -3.2776244459470876
+        },
+        "reason": "Best epoch 3; small UJI validation improvement, but no dominant hybrid improvement."
+      },
+      {
+        "tag": "arena_ai_pass_pd_lr5e9_cont",
+        "status": "completed_early_stopping",
+        "summary": {
+          "tag": "arena_ai_pass_pd_lr5e9_cont",
+          "args": {
+            "tag": "arena_ai_pass_pd_lr5e9_cont",
+            "additional_data": true,
+            "eval_uji_only": true,
+            "resume": "runs/arena_ai_pass_pd_lr1e8_probe/best.pt",
+            "hidden": 256,
+            "layers": 1,
+            "style_dim": 64,
+            "mix": 20,
+            "dropout": 0.2,
+            "lr": 5e-09,
+            "groups": 8,
+            "group_size": 8,
+            "max_epochs": 24,
+            "patience": 8,
+            "no_sched": false,
+            "no_es": false,
+            "no_aug": true,
+            "no_style": false,
+            "kmax": 10,
+            "weight_decay": 0.0,
+            "style_noise": 0.0,
+            "affine_strength": 1.0,
+            "enc_hidden": 128,
+            "no_abs_pos": false,
+            "no_stroke_count": false,
+            "output_dropout_only": false,
+            "seed": 404,
+            "device": "cpu",
+            "threads": 4
+          },
+          "params": 647483,
+          "epochs_run": 8,
+          "data_counts": {
+            "train": 14277,
+            "val": 1934,
+            "test": 4120
+          },
+          "data_writers": {
+            "train": 70,
+            "val": 10,
+            "test": 24
+          },
+          "eval_uji_only": true,
+          "best_epoch": 0,
+          "best_val_nll": -3.278959523153745,
+          "train_seconds": 549.8533523082733,
+          "seconds_to_best": 0.0,
+          "used_checkpoint": "best.pt",
+          "val_nll": -3.278959523153745,
+          "test_nll": -3.5193518204541663,
+          "test_offset_nll": -3.6580013475632955,
+          "test_pen_nll": 0.13864952710912926,
+          "final_train_nll": -0.9851606007027841,
+          "resumed_from": "runs/arena_ai_pass_pd_lr1e8_probe/best.pt",
+          "resume_val_nll": -3.278959523153745
+        },
+        "reason": "Extended low-rate continuation did not improve the source checkpoint (best_epoch=0); rejected."
+      },
+      {
+        "tag": "arena_ai_pass_pd_lr1e8_seed505",
+        "status": "completed_early_stopping",
+        "summary": {
+          "tag": "arena_ai_pass_pd_lr1e8_seed505",
+          "args": {
+            "tag": "arena_ai_pass_pd_lr1e8_seed505",
+            "additional_data": true,
+            "eval_uji_only": true,
+            "resume": "runs/arena_ai_pass_pd_lr1e8_probe/best.pt",
+            "hidden": 256,
+            "layers": 1,
+            "style_dim": 64,
+            "mix": 20,
+            "dropout": 0.2,
+            "lr": 1e-08,
+            "groups": 8,
+            "group_size": 8,
+            "max_epochs": 24,
+            "patience": 8,
+            "no_sched": false,
+            "no_es": false,
+            "no_aug": true,
+            "no_style": false,
+            "kmax": 10,
+            "weight_decay": 0.0,
+            "style_noise": 0.0,
+            "affine_strength": 1.0,
+            "enc_hidden": 128,
+            "no_abs_pos": false,
+            "no_stroke_count": false,
+            "output_dropout_only": false,
+            "seed": 505,
+            "device": "cpu",
+            "threads": 4
+          },
+          "params": 647483,
+          "epochs_run": 8,
+          "data_counts": {
+            "train": 14277,
+            "val": 1934,
+            "test": 4120
+          },
+          "data_writers": {
+            "train": 70,
+            "val": 10,
+            "test": 24
+          },
+          "eval_uji_only": true,
+          "best_epoch": 0,
+          "best_val_nll": -3.278959523153745,
+          "train_seconds": 575.7573573589325,
+          "seconds_to_best": 0.0,
+          "used_checkpoint": "best.pt",
+          "val_nll": -3.278959523153745,
+          "test_nll": -3.5193518204541663,
+          "test_offset_nll": -3.6580013475632955,
+          "test_pen_nll": 0.13864952710912926,
+          "final_train_nll": -1.026055680486387,
+          "resumed_from": "runs/arena_ai_pass_pd_lr1e8_probe/best.pt",
+          "resume_val_nll": -3.278959523153745
+        },
+        "reason": "Final seed-disjoint run did not improve the source checkpoint (best_epoch=0); rejected."
+      }
+    ],
+    "hybrid_validation": {
+      "split": "six UJI validation writers; no test writers used for selection",
+      "baseline": {
+        "model_best_of_8": {
+          "reranker_top1": 0.7852564102564102,
+          "reranker_requested_logp": -0.8216322064399719,
+          "chamfer_mm": 0.8321556505705713,
+          "n_glyphs": 312
+        },
+        "hybrid_best_of_4": {
+          "reranker_top1": 0.8717948717948718,
+          "reranker_requested_logp": -0.6075167655944824,
+          "chamfer_mm": 0.8416374062227189,
+          "n_glyphs": 312
+        }
+      },
+      "probe": {
+        "model_best_of_8": {
+          "reranker_top1": 0.7628205128205128,
+          "reranker_requested_logp": -0.8588577508926392,
+          "chamfer_mm": 0.7967571005779512,
+          "n_glyphs": 312
+        },
+        "hybrid_best_of_4": {
+          "reranker_top1": 0.8717948717948718,
+          "reranker_requested_logp": -0.6076288819313049,
+          "chamfer_mm": 0.8441999004899662,
+          "n_glyphs": 312
+        }
+      },
+      "decision": "Probe not exported: hybrid top-1 unchanged and hybrid Chamfer slightly worse; LSTM top-1 regressed despite small NLL gain."
+    },
+    "synthetic_examples": {
+      "path": "examples/synthetic/",
+      "count": 3,
+      "names": [
+        "flowing_slant",
+        "wide_angular",
+        "bold_calligraphic"
+      ],
+      "user_handwriting_used": false,
+      "serving_dataset_added": false,
+      "note": "Pipeline diagnostics; wide uses two manually cleaned D/t references and bold uses 15 manual crops. Reliable style transfer is not established."
+    },
+    "renderer_fix": "Pillow fallback handles missing libcairo OSError and honors SVG stroke-width; regression tests added."
   }
 }
