@@ -111,14 +111,23 @@ async def style_from_image(
 
 @app.post("/v1/style/merge", response_model=StyleProfile, dependencies=[Depends(require_api_key)])
 def merge_style_profiles(payload: StyleMergeRequest):
-    """Combine strokes from multiple line crops/profiles, keeping one reference per character."""
-    unique = {}
+    """Combine strokes from multiple line crops/profiles for a richer style vector.
+
+    Repeated characters are kept (up to the sample cap) because the encoder
+    averages them; a single glyph per character discards useful variation.
+    """
+    merged = []
+    seen = set()
     for profile in payload.profiles:
         for sample in profile.samples:
-            unique.setdefault(sample.char, sample.model_dump())
-    if not unique:
+            key = (sample.char, len(sample.strokes), round(sum(len(s) for s in sample.strokes), 3))
+            if key in seen:
+                continue
+            seen.add(key)
+            merged.append(sample.model_dump())
+    if not merged:
         raise HTTPException(status_code=422, detail="profiles must include reference strokes, not only embeddings")
-    return _create_profile(list(unique.values())[:40])
+    return _create_profile(merged[:40])
 
 
 @app.post("/v1/generate", dependencies=[Depends(require_api_key)])

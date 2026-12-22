@@ -23,15 +23,33 @@ def make_document(text, seed=42, temperature=.15, candidates=4, line_width=185, 
     style_path=Path(style_path or ROOT/'fontgen/model/default_style.json')
     style_doc=json.loads(style_path.read_text(encoding='utf8')) if style_vector is None and not style_samples else {}
     if style_samples:
-        # One (or more) real glyphs per character gives the trained encoder the
-        # writer's shape signal; raw examples stay in memory and are never saved.
-        user_chars=[]; user_glyphs=[]
+        # Every real glyph (including repeated characters) shapes the style vector;
+        # raw examples stay in memory and are never saved.
+        user_chars=[]; user_glyphs=[]; user_first={}
         for item in style_samples:
             char=item['char']
-            if char in CHAR_INDEX and char not in user_chars:
-                user_chars.append(char); user_glyphs.append([np.asarray(s,dtype=float) for s in item['strokes']])
-        style=model.encode_style(user_glyphs,user_chars)
+            if char not in CHAR_INDEX:
+                continue
+            glyph=[np.asarray(s,dtype=float) for s in item['strokes']]
+            if not glyph or not any(len(s) for s in glyph):
+                continue
+            user_chars.append(char); user_glyphs.append(glyph)
+            user_first.setdefault(char,glyph)
+        user_chars_first=list(user_first)
+        user_glyphs_first=[user_first[c] for c in user_chars_first]
+        style=model.encode_style(user_glyphs,user_chars) if user_glyphs else np.zeros(model.cfg['style_dim'],np.float32)
+        # A handful of crude references produces a wild style vector that
+        # distorts every letter.  Blend toward the default writer until there
+        # is enough evidence for a distinct hand.
+        if user_glyphs:
+            default_doc=json.loads((ROOT/'fontgen/model/default_style.json').read_text(encoding='utf8'))
+            default_style=np.asarray(default_doc.get('style',[]),dtype=np.float32)
+            if default_style.shape==style.shape:
+                strength=min(1.0, len(user_glyphs_first)/6.0)
+                style=(1.0-0.35*(1.0-strength))*style + (0.35*(1.0-strength))*default_style
         style_doc={'writer_id':'user-reference','style':style.tolist()}
+        # Calibration pairs stay one-per-character so duplicates do not bias the affine fit.
+        user_chars, user_glyphs = user_chars_first, user_glyphs_first
     elif style_vector is not None:
         style=np.asarray(style_vector,dtype=np.float32)
         if style.shape!=(model.cfg['style_dim'],) or not np.isfinite(style).all():
@@ -59,36 +77,112 @@ def make_document(text, seed=42, temperature=.15, candidates=4, line_width=185, 
                 glyphs=[[calibrate.apply_one(np.asarray(path),params) for path in g] for g in glyphs]
     stats=json.loads((ROOT/'fontgen/model/char_stats.json').read_text(encoding='utf8'))
     lookup=iter(glyphs); strokes=[]; cursor=9.; line_y=0.; widest=0.; line_count=1
+    # Exit point of the previous letter (document mm) for cursive-style joins.
+    prev_exit=None; prev_connected=False; prev_char=''
+    no_left_join=set("frv;,:.!?'")
+    no_right_join=set("frv;,:.!?'")
     # Strip each generated glyph's margin-based cell placement and re-layout on a common baseline.
     for ch in normalized:
         if ch=='\n':
-            widest=max(widest,cursor); cursor=9.; line_y+=29.; line_count+=1; continue
+            widest=max(widest,cursor); cursor=9.; line_y+=29.; line_count+=1
+            prev_exit=None; prev_connected=False; continue
         if ch.isspace():
             cursor+=4.0 if ch==' ' else 12.0
+            prev_exit=None; prev_connected=False
             continue
-        if ch not in CHAR_INDEX: continue
+        if ch not in CHAR_INDEX:
+            prev_exit=None; prev_connected=False
+            continue
         glyph=next(lookup)
         pts=np.concatenate(glyph,axis=0) if glyph else np.zeros((1,2))
         xmin=float(pts[:,0].min()); xmax=float(pts[:,0].max())
         width=max(1.4,xmax-xmin)
         if cursor+width+2>line_width and cursor>10:
             widest=max(widest,cursor); cursor=9.; line_y+=29.; line_count+=1
+            prev_exit=None; prev_connected=False
         info=stats.get(ch,{'top':5.7,'bottom':12.7,'baseline':BASELINE_Y,'cx':6.8})
         sx=rng.uniform(.95,1.05); sy=rng.uniform(.97,1.04); slant=rng.uniform(-.025,.025)
         baseline=line_y+BASELINE_Y
         # Align the writing baseline, not the bounding-box bottom.  For g, p, q,
         # y and j the latter is a descender and would shift the whole glyph up.
         glyph_baseline=float(info.get('baseline', BASELINE_Y))
+        def place(x,y):
+            xx=cursor+(float(x)-xmin)*sx
+            yy=baseline+(float(y)-glyph_baseline)*sy
+            xx+=slant*(baseline-yy)
+            return xx,yy
+        # Transform every stroke first so the advance can use the real right edge.
+        placed=[]
         for path in glyph:
-            transformed=[]
-            for x,y in np.asarray(path):
-                xx=cursor+(float(x)-xmin)*sx
-                yy=baseline+(float(y)-glyph_baseline)*sy
-                xx+=slant*(baseline-yy)
-                transformed.append((xx,yy))
+            transformed=[place(x,y) for x,y in np.asarray(path)]
             if len(transformed)==1: transformed.append((transformed[0][0]+.03,transformed[0][1]+.02))
-            strokes.append(transformed)
-        cursor+=max(width*rng.uniform(.93,1.07)+rng.uniform(1.0,2.2),3.5)
+            placed.append(transformed)
+        all_placed=np.concatenate([np.asarray(p,dtype=float) for p in placed],axis=0) if placed else np.zeros((1,2))
+        # Negative slant can push the left edge left of the cursor and into the
+        # previous letter; slide the whole glyph right so it starts at the cursor.
+        if len(all_placed):
+            left_shift=float(all_placed[:,0].min())
+            if left_shift<cursor:
+                dx=cursor-left_shift
+                placed=[[(x+dx,y) for x,y in path] for path in placed]
+                all_placed=all_placed.copy()
+                all_placed[:,0]+=dx
+        right_edge=float(all_placed[:,0].max()) if len(all_placed) else cursor+width
+        # Entry for joins: a placed point on the glyph's true left edge near the
+        # baseline.  Percentile cuts land inside the letter and make the bridge
+        # cut through the ink.
+        entry_doc=None
+        left_edge=float(all_placed[:,0].min()) if len(all_placed) else None
+        if left_edge is not None:
+            near=all_placed[all_placed[:,1]>=baseline-4.0]
+            if len(near)==0:
+                near=all_placed
+            left_near=near[near[:,0]<=left_edge+0.35]
+            if len(left_near)==0:
+                left_near=near[near[:,0]<=left_edge+0.8]
+            if len(left_near):
+                entry_doc=left_near[np.argmin(np.abs(left_near[:,1]-baseline))]
+        join_from=None
+        if (prev_exit is not None and prev_connected and entry_doc is not None
+                and prev_char not in no_left_join and ch not in no_right_join):
+            ex_x,ex_y=prev_exit
+            en_x,en_y=float(entry_doc[0]),float(entry_doc[1])
+            # Bridge only a small *positive* baseline gap; overlapping letters
+            # already touch and an extra stroke there only muddies the word.
+            gap_x=en_x-ex_x
+            # Only bridge a clear, short baseline gap.  Double letters (tt, oo)
+            # already sit close together; an extra stroke there merges them.
+            if 0.35<=gap_x<=2.0 and abs(en_y-ex_y)<2.0 and min(ex_y,en_y)>baseline-3.5:
+                mid_x=(ex_x+en_x)*0.5
+                mid_y=(ex_y+en_y)*0.5+0.2
+                join_from=((ex_x,ex_y),(mid_x,mid_y),(en_x,en_y))
+        if join_from is not None and placed:
+            strokes.append(list(join_from))
+        strokes.extend(placed)
+        # Exit for joins: a placed point on the glyph's true right edge near the
+        # baseline (same edge rule as entry_doc).
+        exit_doc=None
+        right_edge_val=float(all_placed[:,0].max()) if len(all_placed) else None
+        if right_edge_val is not None:
+            near_b=all_placed[all_placed[:,1]>=baseline-4.0]
+            if len(near_b)==0:
+                near_b=all_placed
+            right_near=near_b[near_b[:,0]>=right_edge_val-0.35]
+            if len(right_near)==0:
+                right_near=near_b[near_b[:,0]>=right_edge_val-0.8]
+            if len(right_near):
+                exit_doc=right_near[np.argmin(np.abs(right_near[:,1]-baseline))]
+        prev_exit=(float(exit_doc[0]),float(exit_doc[1])) if exit_doc is not None else None
+        prev_connected=ch not in no_right_join
+        prev_char=ch
+        # Advance from the *actual* right edge (plus half the pen width) so
+        # scaled/slanted glyphs never visually collide.
+        pen_pad=0.22
+        if prev_exit is not None and ch not in no_right_join:
+            gap=rng.uniform(1.1,1.9)
+        else:
+            gap=rng.uniform(1.2,2.3)
+        cursor=max(right_edge+pen_pad+gap, cursor+3.5)
     widest=max(widest,cursor)
     if not strokes: strokes=[[(9,12),(9.1,12.1)]]
     # Millimetres -> output pixels, using a realistic ~0.55 mm fineliner line.
