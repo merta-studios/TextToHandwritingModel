@@ -114,7 +114,9 @@ PYTHONPATH=. python training/train.py --tag my_pd_run --additional-data --eval-u
   --resume runs/my_run/best.pt --lr 0.00001 --max-epochs 6 --device cpu --threads 2
 ```
 
-`training/export_hybrid.py` filtert vor dem Schreiben ausdrücklich auf `split == "train"`. `training/evaluate_hybrid.py` verwendet nur die sechs Validierungs-Schreibenden und dokumentiert, dass keine Test-Schreiber für Auswahl oder Evaluation verwendet werden. Optional kann ein unabhängiger, nur auf Train-Schreibern trainierter CNN als `--char-cnn` für die Evaluierung übergeben werden; er wird nicht zur Laufzeit benötigt.
+`training/export_hybrid.py` filtert vor dem Schreiben ausdrücklich auf `split == "train"`. `training/evaluate_hybrid.py` verwendet nur die sechs Validierungs-Schreibenden und dokumentiert, dass keine Test-Schreiber für Auswahl oder Evaluation verwendet werden. Optional kann ein unabhängiger, nur auf Train-Schreibern trainierter CNN als `--char-cnn` für die Evaluierung übergeben werden; er wird nicht zur Laufzeit benötigt. Mit `--checkpoint runs/<lauf>/best.pt` wird ein Kandidat direkt in NumPy-Inferenz bewertet, ohne ihn in das Serving zu exportieren.
+
+Die aligned Original-/Modellvergleiche unter [`examples/aligned/`](examples/aligned/) werden mit `training/aligned_comparisons.py` erzeugt. Das Skript verwendet ausschließlich UJI-Validierungsschreiber, Session 1 für den Stil und Session 2 als Referenz; es verweigert das Überschreiben vorhandener Beispielverzeichnisse. Settings, Sample-IDs und Bild-Hashes stehen in [`examples/aligned/baseline/manifest.json`](examples/aligned/baseline/manifest.json).
 
 Die Referenz-Trainingsschleife und Modellimplementierung sind aus dem MIT-lizenzierten WeWrite-Projekt angepasst; Lizenzkopie: [`THIRD_PARTY_LICENSES/WeWrite-MIT.txt`](THIRD_PARTY_LICENSES/WeWrite-MIT.txt). Die Trainingsdaten und der daraus exportierte Glyphenpool bleiben separat unter ihrer CC-BY-Lizenz.
 
