@@ -16,6 +16,27 @@ Der aktuelle Serving-LSTM wurde durch **40 weitere Fine-Tuning-Epochen** (16 + 2
 
 Drei synthetische digitale Referenzbilder mit unterschiedlichen Handschriften wurden mit dem vorhandenen Bild-Vektorizer und der API `/v1/style/image` getestet. Der abschlossene 48-Epochen-Lauf auf echten Daten verbesserte die UJI-NLL, und die Mischung aus neuem Decoder und unverändertem Style-Encoder behielt den Hybrid-Top-1 von **87,18 %**. Anschließend wurden temporäre Few-Shot- und direkte-Geometrie-Experimente sowie ein Encoder-only-Lauf mit eingefrorenem Decoder ausgeführt. Sie verbesserten teilweise NLL-Werte, erzielten aber keine konsistente Wiederholung der drei Referenz-Schriften und verursachten Hybrid- beziehungsweise Modell-Regressionen. Die ersten vektorisierten Few-Shot-Diagnosen waren zudem nicht dropout-kontrolliert und sind nicht mit den späteren kontrollierten Läufen vergleichbar. Daher bleibt das **Serving unverändert**. Referenzen, Vergleichsbilder, Split-Audits und sämtliche Metriken liegen nur in ignorierten `runs/`-Verzeichnissen und sind in [`training_report.json`](training_report.json) dokumentiert.
 
+### Synthetische KI-Beispiele (Pipeline-Diagnostik)
+
+Der aktuelle Pass enthält genau **drei synthetische, KI-generierte Referenzbeispiele** unter [`examples/synthetic/`](examples/synthetic/). Sie zeigen den Ablauf Bild-Upload, Stilprofil und Generierung für `flowing_slant`, `wide_angular` und `bold_calligraphic`; [`comparison.png`](examples/synthetic/comparison.png) und [`manifest.json`](examples/synthetic/manifest.json) enthalten die sichtbare Übersicht, Parameter und Hashes. Es wurden **keine Handschrift-Bilder des Nutzers** verwendet. Die Wide- und Bold-Referenzen benötigen wegen verbundener KI-Schrift manuell geprüfte Crops; ihre Profile sind experimentell und keine allgemeine Segmentierungslösung.
+
+Die Ausgaben verwenden Text `Hallo Welt!`, Seed 42 und den Standard-Hybridpfad. Die visuelle Prüfung zeigt weiterhin nur begrenzte beziehungsweise unsichere Stilunterschiede. Daher sind dies **Pipeline- und Qualitätsdiagnostikbeispiele, kein Nachweis perfekter Stilübertragung**. Es wurde kein Serving-Checkpoint, Glyphenpool oder bestehender examples/-Eintrag ersetzt. Eigene Handschrift-Uploads und deren Held-out-Validierung bleiben ein späterer Schritt. Details stehen in [`examples/synthetic/README.md`](examples/synthetic/README.md).
+
+Der PNG-Fallback in `handwriting.py` berücksichtigt jetzt auch die SVG-`stroke-width` und fängt das Fehlen der optionalen Systembibliothek `libcairo` (`OSError`) ab; dadurch bleiben die neuen Beispiel-PNGs auch ohne CairoSVG-Systembibliothek lesbar.
+
+### Aktueller writer-disjunkter Trainingsstand
+
+Der exportierte `wewrite`-Stand wurde nur als Ausgangscheckpunkt rekonstruiert und reproduziert die Baseline Validierungs-NLL **−3,277624** exakt. Ein writer-disjunkter UJI-/Pendigits-Probe-Lauf mit `lr=1e-8` erreichte nach Early Stopping in Epoche 3 Validierungs-NLL **−3,2789595** (Test nur zur Reportierung: −3,5193518). Die Fortsetzung mit `lr=5e-9` lief acht Epochen und erreichte `best_epoch=0`, also keine weitere Verbesserung. Ein zusätzlicher Seed-505-Lauf mit `lr=1e-8` endete ebenfalls nach acht Epochen mit `best_epoch=0`. Zwei zunächst gestoppte Läufe mit deutlich höheren Lernraten regressierten die Validierung und sind nicht als Exportkandidaten ausgewählt.
+
+Die Hybridprüfung auf den sechs Validierungsschreibenden zeigte keinen dominanten Gewinn:
+
+| Methode | Baseline Top-1 / Chamfer | Probe Top-1 / Chamfer |
+|---|---:|---:|
+| LSTM Best-of-8 | 78,53 % / 0,832 mm | 76,28 % / **0,797 mm** |
+| Hybrid Best-of-4 | **87,18 %** / 0,842 mm | **87,18 %** / 0,844 mm |
+
+Trotz der kleinen NLL-Verbesserung und des besseren LSTM-Chamfer-Werts bleibt der Hybrid-Chamfer minimal schlechter und der LSTM-Top-1 deutlich schlechter. **Es wurde daher kein neuer Serving-Checkpoint exportiert; Serving und Train-only-Glyphenbibliothek bleiben unverändert.** Alle Laufhistorie, Split-Audits, Metriken und die Entscheidung stehen in [`training_report.json`](training_report.json) unter `current_pass`.
+
 ### Deutlich lesbarere Hybrid-Inferenz
 
 Die visuelle Verbesserung kommt aus einem zusätzlichen, qualitätsfokussierten Inferenzpfad: `fontgen/model/glyph_library.npz` und `.json` enthalten **5.304 echte Glyphen ausschließlich aus den 34 Train-Schreibern**. Der Export speichert außerdem Train-Style-Vektoren und vorab berechnete MLP-Qualitätsscores. Validierungs- und Testglyphen sowie Nutzerdaten werden nie in diesen Pool kopiert. Die Laufzeit benötigt kein PyTorch und keine Rohdaten; die bisherigen NumPy-/Pillow-Abhängigkeiten bleiben bestehen. Das LSTM bleibt für Style-Konditionierung und als Fallback für nicht abgedeckte Zeichen zuständig.

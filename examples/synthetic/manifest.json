@@ -1,0 +1,112 @@
+{
+ "scope": "Exactly three synthetic AI-generated reference examples; no user handwriting or personal data.",
+ "serving_exported": false,
+ "quality_note": "Pipeline and visual diagnostics only. Style fidelity is not established; the default hybrid outputs remain similar to the default writer.",
+ "generation": {
+  "text": "Hallo Welt!",
+  "seed": 42,
+  "temperature": 0.15,
+  "candidates": 8,
+  "line_width_mm": 185,
+  "api": "POST /v1/generate"
+ },
+ "examples": [
+  {
+   "name": "flowing_slant",
+   "reference_text": "Kreative Handschrift",
+   "reference_sha256": "6c82bbb14d0270bf33bc93e0a05803da3c206f9b41a6dbe4317ad3f9952bdad7",
+   "reference_count": 19,
+   "reference_chars": [
+    "K",
+    "r",
+    "e",
+    "a",
+    "t",
+    "i",
+    "v",
+    "H",
+    "n",
+    "d",
+    "s",
+    "c",
+    "h",
+    "f"
+   ],
+   "profile_format": "texttohandwriting-style-v1",
+   "embedding_dimensions": 64,
+   "generated_pen_samples": 474,
+   "provenance_and_limits": "Full-line POST /v1/style/image succeeded with the exact transcript.",
+   "files_sha256": {
+    "references/flowing_slant.png": "6c82bbb14d0270bf33bc93e0a05803da3c206f9b41a6dbe4317ad3f9952bdad7",
+    "flowing_slant/profile.json": "363cf78c254aa2004b78742ed566002f829b06205c2188830788f8423172470c",
+    "flowing_slant/strokes.json": "3ede65ef54e6e9d79e0db21a5b61b6b6e2bc2d61c382affbc34d527c93e010ff",
+    "flowing_slant/handwriting.svg": "3f6806c12024abae44360e3642683dbcfd5838c67600873d7e0da10be1600372",
+    "flowing_slant/handwriting.png": "059c7d5e44899b05b68d9161a256e5de041feead759b57f08984020618b2439a"
+   },
+   "source": "AI-generated synthetic image selected in this conversation; no personal data",
+   "selected_option": 1
+  },
+  {
+   "name": "wide_angular",
+   "reference_text": "Digitale Traumwelten",
+   "reference_sha256": "c057b6e121dda87f253103d6ea1bfd88ee99f8258bb8fdbaf4755b0b7dd0d69b",
+   "reference_count": 2,
+   "reference_chars": [
+    "D",
+    "t"
+   ],
+   "profile_format": "texttohandwriting-style-v1",
+   "embedding_dimensions": 64,
+   "generated_pen_samples": 360,
+   "provenance_and_limits": "Full-line vectorization rejects 11 connected components for 19 labels. Experimental profile uses manually reviewed D and t crops; neighbor fragments were removed. Only two reference glyphs; not a general segmentation solution.",
+   "files_sha256": {
+    "references/wide_angular.png": "c057b6e121dda87f253103d6ea1bfd88ee99f8258bb8fdbaf4755b0b7dd0d69b",
+    "wide_angular/profile.json": "c75552fae836036691d664ca1117215156f363ee2eaeccdd005bf424a2b9c937",
+    "wide_angular/strokes.json": "1fc9bf0a4cf81aba3a5e59a215f592e253644aaa7752ac23252384b6adea9007",
+    "wide_angular/handwriting.svg": "c372f80e07590fc34aac1e425c675f3db049a5a6e8cbadd38943f24767d45240",
+    "wide_angular/handwriting.png": "b35667aafb5edcbd3dd93ae4b43cf83b8c532b857ccaf04d3aa4895551393c50"
+   },
+   "source": "AI-generated synthetic image selected in this conversation; no personal data",
+   "selected_option": 2
+  },
+  {
+   "name": "bold_calligraphic",
+   "reference_text": "Magie der Schrift",
+   "reference_sha256": "cc66ef2baa2117e9dbfbe948d90965ef6107311b46482e20e4627955ceaa1914",
+   "reference_count": 15,
+   "reference_chars": [
+    "M",
+    "a",
+    "g",
+    "i",
+    "e",
+    "d",
+    "r",
+    "S",
+    "c",
+    "h",
+    "f",
+    "t"
+   ],
+   "profile_format": "texttohandwriting-style-v1",
+   "embedding_dimensions": 64,
+   "generated_pen_samples": 341,
+   "provenance_and_limits": "Full-line vectorization rejects 12 connected components for 15 labels. Experimental profile uses 15 manually reviewed image crops uploaded individually.",
+   "files_sha256": {
+    "references/bold_calligraphic.png": "cc66ef2baa2117e9dbfbe948d90965ef6107311b46482e20e4627955ceaa1914",
+    "bold_calligraphic/profile.json": "daadfd6f0fa68d01abb0d3eaf789f9125c89685e5fcb2e53cd0a841ada9c2225",
+    "bold_calligraphic/strokes.json": "84e2fab58a1521def8db5046cafa30daf76a2fdb3de0932df82a784988a4090d",
+    "bold_calligraphic/handwriting.svg": "b5debf6217ada25787c103c7ad2c79f6d43c772dd6602c71fb9b092e0319abcf",
+    "bold_calligraphic/handwriting.png": "8ee5672a9365d4eea2b34451eab77b04e85503fd8c94340c51092614f99d22c4"
+   },
+   "source": "AI-generated synthetic image selected in this conversation; no personal data",
+   "selected_option": 1
+  }
+ ],
+ "model": {
+  "name": "wewrite",
+  "npz_sha256": "94ed1f5ffae3b5db59e66390146c8e65e09f6ec0883c95294fc802321f5bcc3f",
+  "json_sha256": "e574234e98714693b16690dc8ddd4223d1ffd1d0603433ddb7f41e6fb79762af"
+ },
+ "comparison_sha256": "9dc861e462227458a6d1f5d8b891ee2b3443169bb7c96d42fb63eea038950bb7"
+}
